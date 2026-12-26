@@ -875,3 +875,9 @@ virtual switch (Hyper-V, WSL, Docker) made activation fail with NETWORK_CONFLICT
 Ethernet adapter with no gateway, automatic DNS and only Windows placeholder servers is now
 skipped, as Wi-Fi Direct already was. A lookup whose answer is lost is now asked once more
 instead of failing after 1.5 seconds.
+
+The same machine showed that a DNS server typed into both the physical and a virtual adapter
+ended filtering while locked, because an unsupported adapter blocked reattachment. While
+locked, every adapter with readable settings and no organization policy is now covered and
+given back afterwards. A DNS server saved for the connected Wi-Fi network in Windows settings
+is removed while locked and is not put back.

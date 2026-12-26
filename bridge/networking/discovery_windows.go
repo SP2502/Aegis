@@ -286,7 +286,8 @@ func discoverWindows(ctx context.Context) ([]Adapter, error) {
 			adapters = append(adapters, Adapter{
 				ID: id, Index: current.IfIndex, Family: family, Servers: servers,
 				Mode: mode, Active: up, Supported: supported, Reason: reason,
-				modeUnknown: !registryOK,
+				modeUnknown: !registryOK, profileDNS: profile,
+				claimable: !managed && registryOK && (profile || mode != "STATIC" || slices.Equal(configured, servers)),
 			})
 		}
 		families := adapters[start:]

@@ -32,6 +32,12 @@ type Adapter struct {
 	// modeUnknown: the DNS source setting could not be read, so Mode is a
 	// placeholder and must never be taken as evidence of a restored adapter.
 	modeUnknown bool
+	// claimable: not supported for ordinary activation, but its settings are
+	// readable and no organization decides them, so a lock may still use it.
+	claimable bool
+	// profileDNS: Windows Wi-Fi settings hold a DNS server for this network,
+	// which overrides the adapter's own.
+	profileDNS bool
 }
 
 func (a Adapter) participatesInDNS() bool { return a.Active && !a.dnsInert }
@@ -286,7 +292,7 @@ func (m *Manager) prepareLocked(ctx context.Context, previous *Journal) (Journal
 	if m.tunnel != nil || m.journal != nil && m.journal.Phase != "INACTIVE" {
 		return Journal{}, failure("NETWORK_CONFLICT")
 	}
-	adapters, e := m.platform.Discover(ctx)
+	adapters, e := m.discoverLocked(ctx)
 	if e != nil {
 		return Journal{}, e
 	}
@@ -463,7 +469,7 @@ func (m *Manager) activateLocked(ctx context.Context, id string, resume bool) er
 	if m.resolver == nil || m.journal == nil || m.journal.Phase != "PREPARED" || m.journal.TransactionID != id || time.Since(m.journal.At) > 5*time.Minute {
 		return failure("NETWORK_CONFLICT")
 	}
-	adapters, e := m.platform.Discover(ctx)
+	adapters, e := m.discoverLocked(ctx)
 	if e != nil {
 		return e
 	}
@@ -555,7 +561,7 @@ func (m *Manager) verifyLocked(ctx context.Context) error {
 	if m.journal == nil || m.resolver == nil {
 		return failure("ENFORCEMENT_FAILED")
 	}
-	aa, e := m.platform.Discover(ctx)
+	aa, e := m.discoverLocked(ctx)
 	if e != nil {
 		return e
 	}

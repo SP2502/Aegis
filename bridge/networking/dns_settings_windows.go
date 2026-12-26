@@ -31,8 +31,9 @@ type interfaceDNSSettings struct {
 }
 
 const (
-	dnsSettingIPv6       = 0x1
-	dnsSettingNameServer = 0x2
+	dnsSettingIPv6              = 0x1
+	dnsSettingNameServer        = 0x2
+	dnsSettingProfileNameServer = 0x200
 )
 
 var (
@@ -106,6 +107,34 @@ func applyDirect(ctx context.Context, a Adapter) error {
 	}
 	waitForDNS(ctx, a)
 	return nil
+}
+
+// ClearProfileDNS removes the DNS server that Windows Wi-Fi settings saved for
+// the connected network. It is only used while a lock is active.
+func (n Native) ClearProfileDNS(ctx context.Context, a Adapter) error {
+	if !n.Privileged() {
+		return failure("PERMISSION_REQUIRED")
+	}
+	id, err := windows.GUIDFromString(a.ID)
+	if err != nil {
+		return err
+	}
+	empty := new(uint16)
+	settings := interfaceDNSSettings{Version: 1, Flags: dnsSettingProfileNameServer | familyFlag(a.Family), ProfileNameServer: empty}
+	err = callDNSSettings(setInterfaceDNSSettings, id, &settings)
+	runtime.KeepAlive(empty)
+	if err != nil {
+		return err
+	}
+	if flushResolverCache.Find() == nil {
+		flushResolverCache.Call()
+	}
+	select { // Windows publishes the adapter's own server a moment later.
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-time.After(300 * time.Millisecond):
+		return nil
+	}
 }
 
 // waitForDNS gives Windows a moment to publish the change. It reports nothing:

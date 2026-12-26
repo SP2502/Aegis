@@ -115,3 +115,60 @@ func TestUnpluggedAdapterIsRestoredWhenItReturns(t *testing.T) {
 		t.Fatalf("returned adapter kept %+v, want %+v", back, original)
 	}
 }
+
+type profilePlatform struct {
+	*fakePlatform
+	cleared int
+}
+
+func (p *profilePlatform) ClearProfileDNS(_ context.Context, a Adapter) error {
+	for i := range p.adapters {
+		if key(p.adapters[i]) == key(a) {
+			p.adapters[i].profileDNS, p.adapters[i].Servers = false, []string{"127.0.0.1"}
+			p.cleared++
+		}
+	}
+	return nil
+}
+
+func TestVirtualAdapterDNSDoesNotEndTheLock(t *testing.T) {
+	ctx := context.Background()
+	m, platform, locked := lockedFixture(t)
+	virtual := Adapter{ID: "virtual", Index: 60, Family: "IPv4", Mode: "STATIC", Active: true, Servers: []string{"8.8.8.8"}, claimable: true}
+	platform.adapters = append(platform.adapters, virtual)
+	resumed(t, m, platform, "a virtual adapter")
+
+	platform.adapters[0].Mode, platform.adapters[0].Servers = "STATIC", []string{"8.8.8.8"}
+	last := len(platform.adapters) - 1
+	platform.adapters[last] = virtual
+	resumed(t, m, platform, "every adapter at once")
+
+	*locked = false
+	if err := m.Recover(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got := platform.adapters[last].Servers; !slices.Equal(got, []string{"8.8.8.8"}) {
+		t.Fatal("the virtual adapter was not given back", got)
+	}
+}
+
+func TestWiFiNetworkDNSDoesNotEndTheLock(t *testing.T) {
+	m, fake, locked := lockedFixture(t)
+	p := &profilePlatform{fakePlatform: fake}
+	m.platform = p
+	set := func() {
+		fake.adapters[0].Servers = []string{"8.8.8.8"}
+		fake.adapters[0].Supported, fake.adapters[0].claimable, fake.adapters[0].profileDNS = false, true, true
+	}
+	original := m.journal.Originals[0]
+	set()
+	resumed(t, m, fake, "a DNS server for this Wi-Fi network")
+	if p.cleared != 1 || !slices.Equal(m.journal.Originals[0].Servers, original.Servers) {
+		t.Fatalf("the original setting was replaced by our own: %+v", m.journal.Originals[0])
+	}
+	*locked = false
+	set()
+	if _, err := m.discoverLocked(context.Background()); err != nil || p.cleared != 1 {
+		t.Fatal("an unlocked install changed a Wi-Fi network's settings")
+	}
+}

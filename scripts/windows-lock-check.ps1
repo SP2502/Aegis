@@ -37,7 +37,7 @@ function Attack([string]$Name, [scriptblock]$Attempt, [int]$Within = 90) {
     $ok = $after -ge 0 -and $service.State -eq 'Running' -and $service.StartMode -eq 'Auto' -and
         (Test-Path $daemon) -and (Test-Path (Join-Path $data 'config.json'))
     if ($ok) { Write-Output "HELD $Name (filtering confirmed after ${after}s)" }
-    else { $script:failed += $Name; Write-Output "LOST $Name (filtering=$after state=$($service.State) start=$($service.StartMode))" }
+    else { $script:failed += $Name; Write-Output "LOST $Name (filtering=$after state=$($service.State) start=$($service.StartMode)) $(& $cli --json network status)" }
 }
 
 if ($Mode -eq 'remove') {
@@ -75,6 +75,22 @@ Start-Sleep 3
 Write-Output 'Installed, filtering and locked.'
 $real = (Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Select-Object -First 1).InterfaceIndex
 $virtual = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceIndex -notin 1, $real }).InterfaceIndex | Select-Object -First 1
+# Windows Wi-Fi settings save a DNS server per network, apart from the adapter's.
+Add-Type -TypeDefinition @'
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+public static class AegisCheck {
+    [StructLayout(LayoutKind.Sequential)]
+    struct Settings { public uint Version; public ulong Flags; public IntPtr Domain, NameServer, SearchList; public uint A, B, C, D; public IntPtr ProfileNameServer; }
+    [DllImport("iphlpapi.dll")] static extern int SetInterfaceDnsSettings(Guid id, ref Settings settings);
+    public static void SetProfileDns(string id, string server) {
+        var s = new Settings { Version = 1, Flags = 0x200, ProfileNameServer = Marshal.StringToHGlobalUni(server) };
+        int code = SetInterfaceDnsSettings(new Guid(id), ref s);
+        if (code != 0) throw new Win32Exception(code);
+    }
+}
+'@
 function Set-OtherDns([int]$Index) {
     Set-DnsClientServerAddress -InterfaceIndex $Index -ServerAddresses 8.8.8.8 -ErrorAction Stop
     $now = (Get-DnsClientServerAddress -InterfaceIndex $Index -AddressFamily IPv4).ServerAddresses -join ','
@@ -100,10 +116,15 @@ Attack 'unblock adult sites' { & $cli protection disable adult }
 Attack 'turn safe search off' { & $cli safesearch disable }
 Attack 'type another DNS server' { Set-OtherDns $real }
 if ($virtual) { Attack 'use another DNS server on a virtual adapter' { Set-OtherDns $virtual } }
+Attack 'type another DNS server for the Wi-Fi network' {
+    [AegisCheck]::SetProfileDns((Get-NetAdapter -InterfaceIndex $real).InterfaceGuid, '8.8.8.8')
+    "Windows now uses $((Get-DnsClientServerAddress -InterfaceIndex $real -AddressFamily IPv4).ServerAddresses -join ',')"
+}
 Attack 'type another DNS server on every adapter' { Set-OtherDns $real; if ($virtual) { Set-OtherDns $virtual } }
 Attack 'disconnect, recover, then reconnect' {
-    Disable-NetAdapter -InterfaceIndex $real -Confirm:$false
-    try { Start-Sleep 5; & $cli --yes network recover } finally { Get-NetAdapter -IncludeHidden | Where-Object ifIndex -eq $real | Enable-NetAdapter -Confirm:$false }
+    $name = (Get-NetAdapter -InterfaceIndex $real).Name
+    Disable-NetAdapter -Name $name -Confirm:$false
+    try { Start-Sleep 5; "adapter is $((Get-NetAdapter -Name $name).Status)"; & $cli --yes network recover } finally { Enable-NetAdapter -Name $name -Confirm:$false }
     Start-Sleep 5
 }
 Attack 'move the clock forward, restart it, then remove' {

@@ -29,6 +29,43 @@ func (m *Manager) insisted() (string, bool) {
 	return m.insist()
 }
 
+// profileClearer removes a DNS server saved for the connected Wi-Fi network.
+type profileClearer interface {
+	ClearProfileDNS(context.Context, Adapter) error
+}
+
+// discoverLocked lists the adapters. A lock covers every adapter whose settings
+// Aegis can read and give back, including virtual ones: otherwise a DNS server
+// typed into one of them would end filtering.
+func (m *Manager) discoverLocked(ctx context.Context) ([]Adapter, error) {
+	adapters, err := m.platform.Discover(ctx)
+	if _, locked := m.insisted(); err != nil || !locked {
+		return adapters, err
+	}
+	if p, ok := m.platform.(profileClearer); ok {
+		cleared := false
+		for _, a := range adapters {
+			if a.Active && a.claimable && a.profileDNS {
+				if err = p.ClearProfileDNS(ctx, a); err != nil {
+					return nil, err
+				}
+				cleared = true
+			}
+		}
+		if cleared {
+			if adapters, err = m.platform.Discover(ctx); err != nil {
+				return nil, err
+			}
+		}
+	}
+	for i := range adapters {
+		if a := &adapters[i]; a.claimable && !a.Supported && !a.profileDNS {
+			a.Supported, a.Reason = true, ""
+		}
+	}
+	return adapters, nil
+}
+
 // candidatesLocked is attachmentCandidates, except that a lock may use the
 // configured server when the adapters do not agree on one that can be used.
 // A network that has not supplied any DNS server yet is still waited for.
@@ -75,7 +112,7 @@ func (m *Manager) settleLocked(ctx context.Context) error {
 			return nil
 		}
 		m.driftAt = time.Now()
-		adapters, err := m.platform.Discover(ctx)
+		adapters, err := m.discoverLocked(ctx)
 		if err != nil {
 			return err
 		}
@@ -85,6 +122,10 @@ func (m *Manager) settleLocked(ctx context.Context) error {
 			// Interface changes have their own monitor; this finds someone
 			// typing another server into Windows settings.
 			changed = changed || ok && !current.modeUnknown && !ownsDNS(current, applied)
+		}
+		for _, a := range adapters {
+			_, applied := find(m.journal.Applied, key(a))
+			changed = changed || !applied && a.participatesInDNS() && a.Supported && len(a.Servers) > 0
 		}
 		if !changed {
 			return nil
