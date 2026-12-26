@@ -78,7 +78,7 @@ Get-FileHash .\Aegis-1.0.1-Setup.exe
 ```
 
 ```text
-7d7545e9cf7eab51a4468de76d9b5a9ea474f039b76681bffdeacbe76dfb32f8
+fdf47c85a8016633d7ebf545dd055179542886a46f7cb49d6eaa4c40ad7e24f9
 ```
 
 To update, end the lock, close the app, extract the whole zip of the new release and run
