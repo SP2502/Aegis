@@ -65,6 +65,14 @@ jobs:
       - run: flutter --suppress-analytics --no-version-check analyze --no-pub
       - name: Tests (Linux goldens; Unix socket tests on Unix hosts)
         run: flutter --suppress-analytics --no-version-check test --no-pub --reporter expanded
+      - name: Keep the pictures of screens that changed
+        if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: changed-screens
+          path: frontend/test/**/failures/*_testImage.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Compile desktop runner (no service/network mutations)
         run: flutter --suppress-analytics --no-version-check build ${{ matrix.target }} --release --no-pub
       - name: Scope of evidence
