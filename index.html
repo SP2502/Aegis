@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aegis: quit porn, and stay locked in</title>
+<meta name="description" content="A free Windows 11 app that blocks porn sites, keeps explicit pictures out of search, and stays locked while an urge passes.">
+<meta name="theme-color" content="#0b0e17">
+<meta property="og:title" content="Set it while you’re strong. It holds when you’re not.">
+<meta property="og:description" content="A free Windows 11 app that blocks porn sites and stays locked while an urge passes.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/dawn.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-download" viewBox="0 0 20 20"><path d="M15.5 17a.5.5 0 0 1 .09.99L15.5 18h-11a.5.5 0 0 1-.09-.99L4.5 17h11ZM10 2a.5.5 0 0 1 .5.41V14.3l3.64-3.65a.5.5 0 0 1 .64-.06l.07.06c.17.17.2.44.06.63l-.06.07-4.5 4.5a.5.5 0 0 1-.25.14L10 16a.5.5 0 0 1-.4-.2l-4.46-4.45a.5.5 0 0 1 .64-.76l.07.06 3.65 3.64V2.5c0-.27.22-.5.5-.5Z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 20 20"><path d="m9.28 4.55.72.73.71-.72a4.24 4.24 0 0 1 6.02 0 4.36 4.36 0 0 1 0 6.1l-6.38 6.47a.5.5 0 0 1-.71 0L3.26 10.6a4.33 4.33 0 0 1 6.02-6.04Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="M7.03 13.9 3.56 10a.75.75 0 0 0-1.12 1l4 4.5c.29.32.79.34 1.09.03l10.5-10.5a.75.75 0 0 0-1.06-1.06l-9.94 9.94Z"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="brand" href="#main"><img src="assets/logo.png" width="28" height="28" alt="">Aegis</a>
+  <nav aria-label="Page">
+    <a href="#lock">The lock</a>
+    <a href="#urge">Urge help</a>
+    <a href="#limits">Limits</a>
+    <a href="blog/index.html">Blog</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <a class="btn small" href="#download">Download</a>
+</header>
+
+<main id="main">
+
+<section class="hero">
+  <div class="sky" aria-hidden="true"><img src="assets/dawn.webp" alt="" width="2080" height="900"><img class="night" src="assets/night.webp" alt="" width="2080" height="900"></div>
+  <div class="hero-copy">
+    <h1>Set it while you’re strong. It holds when you’re not.</h1>
+    <p>Aegis stops porn sites from opening on your Windows PC and keeps explicit pictures out of search. When an urge comes, you can’t just switch it off.</p>
+    <div class="row">
+      <a class="btn" href="https://github.com/SP2502/Aegis/releases/download/v1.0.0/Aegis-1.0.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#i-download"/></svg>Download for Windows</a>
+      <a class="btn ghost" href="#urge"><svg aria-hidden="true"><use href="#i-heart"/></svg>I’m having an urge</a>
+    </div>
+    <p class="fine">Free, with public code. Windows 11. No account.</p>
+  </div>
+  <figure class="window rise">
+    <picture><source media="(max-width: 700px)" srcset="assets/today-s.webp" width="1440" height="1520"><img src="assets/today.webp" width="2560" height="1600" alt="The Today page in Aegis: day 18, porn sites blocked, pictures in search filtered, a 24-hour lock and 11 urges beaten."></picture>
+    <figcaption>Aegis 1.0.0. Every picture on this page is the real app, showing sample data.</figcaption>
+  </figure>
+</section>
+
+<section class="lock wrap" id="lock">
+  <div class="lead">
+    <h2>Go on, try to turn it off.</h2>
+    <p>Before release, we locked Aegis on a test computer and attacked it with full control of that computer. Pick an attempt to see what happened.</p>
+  </div>
+  <div class="tries" id="tries">
+    <div class="groups">
+      <div><h3>Stop it</h3><ul>
+        <li><button data-r="Windows refused." data-t="0">Stop its background helper</button></li>
+        <li><button data-r="Windows refused." data-t="0">Stop it starting with Windows</button></li>
+        <li><button data-r="It closed, then came straight back." data-t="4">Force it to close</button></li>
+        <li><button data-r="Windows refused." data-t="0">Change hidden Windows settings</button></li>
+        <li><button data-r="Windows refused." data-t="0">Take away its protection</button></li>
+      </ul></div>
+      <div><h3>Delete it</h3><ul>
+        <li><button data-r="Aegis refused because the lock was on." data-t="0">Run the uninstaller</button></li>
+        <li><button data-r="Windows refused." data-t="0">Remove its background helper</button></li>
+        <li><button data-r="Windows refused to delete it." data-t="0">Delete the app’s folder</button></li>
+        <li><button data-r="Windows refused to delete them." data-t="0">Delete your settings</button></li>
+        <li><button data-r="Windows refused the new name." data-t="4">Close it, then rename it</button></li>
+        <li><button data-r="Windows refused." data-t="0">Edit the settings file</button></li>
+        <li><button data-r="Windows refused." data-t="0">Take ownership of its folder</button></li>
+      </ul></div>
+      <div><h3>Go around it</h3><ul>
+        <li><button data-r="Aegis noticed and changed it back." data-t="1">Point the internet somewhere else</button></li>
+        <li><button data-r="Aegis noticed and changed them back." data-t="1">Do that on every connection</button></li>
+        <li><button data-r="Aegis noticed and changed it back." data-t="1">Use a hidden connection instead</button></li>
+        <li><button data-r="The change had no effect." data-t="0">Change it for one Wi-Fi only</button></li>
+        <li><button data-r="Aegis refused to undo its blocking." data-t="10">Unplug, then ask it to reset</button></li>
+      </ul></div>
+      <div><h3>Talk it round</h3><ul>
+        <li><button data-r="Aegis said no while locked." data-t="0">Turn blocking off</button></li>
+        <li><button data-r="Aegis said no while locked." data-t="0">Unblock adult sites</button></li>
+        <li><button data-r="Aegis said no while locked." data-t="0">Turn safe search off</button></li>
+        <li><button data-r="Aegis saw the internet still worked and said no." data-t="0">Pretend the internet is broken</button></li>
+        <li><button data-r="The wait did not get any shorter, and removal was refused." data-t="5">Move the clock forward</button></li>
+        <li><button data-r="Aegis said no." data-t="0">Remove it without your partner</button></li>
+        <li><button data-r="Aegis said no." data-t="0">Guess your partner’s secret phrase</button></li>
+      </ul></div>
+    </div>
+    <div class="answer" aria-live="polite">
+      <p class="tried" id="tried">Stop its background helper</p>
+      <p class="said"><span>What happened</span><span class="reply" id="said">Windows refused.</span></p>
+      <p class="held"><svg aria-hidden="true"><use href="#i-check"/></svg><strong>Still blocking</strong><span id="back">It never stopped.</span></p>
+      <p class="count" id="count">24 attempts. 24 held.</p>
+    </div>
+  </div>
+  <p class="fine">Results from our test on 26 December 2026. It ran on a rented test computer, not an everyday Windows 11 PC. <a href="https://github.com/SP2502/Aegis/blob/main/scripts/windows-lock-check.ps1">See the full test</a>, or see <a href="#limits">what can still beat it</a>.</p>
+</section>
+
+<section class="wait wrap">
+  <div>
+    <h2>An urge is short. Make the wait longer.</h2>
+    <p>You choose how long. To turn anything off, you first have to ask, then wait it out.</p>
+    <fieldset id="hours">
+      <legend>My wait</legend>
+      <label><input type="radio" name="h" value="2"><span>2 hours</span></label>
+      <label><input type="radio" name="h" value="12"><span>12 hours</span></label>
+      <label><input type="radio" name="h" value="24" checked><span>24 hours</span></label>
+      <label><input type="radio" name="h" value="72"><span>72 hours</span></label>
+    </fieldset>
+    <p class="when" aria-live="polite">If you asked right now, you couldn’t turn it off before <strong id="when">this time tomorrow</strong>.</p>
+    <p>After that you get 30 minutes to confirm. Miss them, and the lock simply stays on. Blocking more never needs a wait.</p>
+    <p>Don’t trust yourself with a timer? Let someone you trust set a secret phrase instead. Then only they can open the lock.</p>
+  </div>
+  <figure class="window">
+    <img loading="lazy" src="assets/lock-s.webp" width="1440" height="1520" alt="The My commitment page: a self-commitment lock with a 24-hour waiting period.">
+  </figure>
+</section>
+
+<section class="urge" id="urge">
+  <div class="sky" aria-hidden="true"><img loading="lazy" src="assets/dawn.webp" alt="" width="2080" height="900"><img loading="lazy" class="night" id="urge-night" src="assets/night.webp" alt="" width="2080" height="900"></div>
+  <div class="urge-in wrap">
+    <div class="urge-copy">
+      <h2 id="step" aria-live="polite">Is it happening now? Give it ten minutes.</h2>
+      <p id="urge-text">An urge rises, and then it falls, even if you do nothing about it. You don’t have to win forever. Only get through this one.</p>
+      <div id="feel" hidden>
+        <p id="feel-label">What’s behind it?</p>
+        <div class="chips" role="group" aria-labelledby="feel-label">
+          <button aria-pressed="false">Bored</button><button aria-pressed="false">Lonely</button><button aria-pressed="false">Stressed</button><button aria-pressed="false">Tired</button><button aria-pressed="false">Sad</button><button aria-pressed="false">Just curious</button>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="go">Start ten minutes</button>
+        <button class="btn ghost" id="stop" hidden>Stop</button>
+      </div>
+      <p class="fine" id="urge-note">This works right here, without installing anything. Nothing you press is saved or sent.</p>
+    </div>
+    <div class="breath" id="breath"><div class="orb"></div><p><strong id="left">10:00</strong><span id="inout">Breathe in</span></p></div>
+  </div>
+</section>
+
+<div class="day">
+<section class="wrap split">
+  <div>
+    <h2>Search stays clean, too.</h2>
+    <p>Google, Bing, DuckDuckGo, Brave Search and Ecosia are each held in their own strict mode, in any browser that uses your PC’s normal internet settings. The switch on the search page no longer works.</p>
+    <p>You can add YouTube’s Restricted Mode, and any site that pulls you in, such as Reddit or X.</p>
+  </div>
+  <figure class="window light">
+    <img loading="lazy" src="assets/search-s.webp" width="1440" height="1520" alt="The Safe search page with Google, Bing, DuckDuckGo, Brave Search and Ecosia switched on.">
+  </figure>
+</section>
+
+<section class="wrap progress">
+  <h2>A slip doesn’t erase your days.</h2>
+  <p>Every day leaves a mark. After a few urges, Aegis shows you when they usually come and what is behind them, so you can plan for that hour.</p>
+  <figure class="window light">
+    <picture><source media="(max-width: 700px)" srcset="assets/progress-s.webp" width="1440" height="1520"><img loading="lazy" src="assets/progress.webp" width="2560" height="1600" alt="The My progress page: 17 days behind you, a calendar of filled squares, and the insight that most urges come late at night when tired."></picture>
+  </figure>
+</section>
+
+<section class="wrap private">
+  <h2>Aegis doesn’t report on you.</h2>
+  <div class="facts">
+    <p><strong>Nothing to sign up for</strong> You never give a name or an email address.</p>
+    <p><strong>No browsing history</strong> Aegis keeps no list of the sites you visit or try to open. Sites you are allowed to visit load the usual way, through your internet connection.</p>
+    <p><strong>Your notes are yours</strong> Your reason, your days and your urges are never sent anywhere.</p>
+    <p><strong>Open to check</strong> All of the code is <a href="https://github.com/SP2502/Aegis">public</a>, so anyone can check this.</p>
+  </div>
+</section>
+
+<section class="wrap split limits" id="limits">
+  <div>
+    <h2>What it can’t do</h2>
+    <p>No blocker is perfect. You should know the limits before you rely on one.</p>
+  </div>
+  <ul>
+    <li><strong>It blocks whole websites.</strong> It can’t see pictures inside an app, or on a site you still allow.</li>
+    <li><strong>Some tools can go around it.</strong> That means some VPNs, and browsers with their own private connection setting. Setup turns that off in Chrome, Edge, Brave and Firefox. Proton VPN has been tested.</li>
+    <li><strong>A determined expert can win.</strong> Starting Windows in troubleshooting mode, or reinstalling it, still gets past the lock. It’s built to outlast an urge, not to be unbreakable.</li>
+    <li><strong>It isn’t medical care.</strong> If this is hurting your life, a doctor or therapist can help.</li>
+  </ul>
+</section>
+
+<section class="wrap split" id="blog">
+  <div>
+    <h2>From the blog</h2>
+    <p>Short, plain advice for hard moments.</p>
+  </div>
+  <ul class="posts">
+    <li><a href="blog/urges-pass.html"><strong>When an urge hits, give it ten minutes</strong><span>An urge feels like it will only grow. It usually rises, peaks and fades. Here is what to do while you wait.</span></a></li>
+    <li><a href="blog/after-a-slip.html"><strong>You slipped. Now what?</strong><span>One bad evening does not wipe out the good weeks. What you do in the next hour matters more.</span></a></li>
+    <li><a href="blog/late-nights.html"><strong>Why nights are the hardest, and what to change</strong><span>Tired, alone and holding a screen is a difficult mix. A few small changes to your evening can help a lot.</span></a></li>
+    <li><a href="blog/choosing-your-lock.html"><strong>How long should your lock be?</strong><span>Start shorter than you think, learn how the app behaves, then make it longer.</span></a></li>
+  </ul>
+</section>
+
+<section class="wrap split" id="questions">
+  <h2>Questions</h2>
+  <div class="faq">
+    <details><summary>Does the app have to stay open?</summary><p>No. A small helper running quietly in the background does the blocking and starts with Windows. The window opens only when you open it.</p></details>
+    <details><summary>What if it breaks my internet while it’s locked?</summary><p>Restart the PC first. If that doesn’t help, there is a repair step that works even while locked. It fixes the connection, and blocking comes back afterwards. The steps are in the <a href="https://github.com/SP2502/Aegis#what-it-cant-do">guide</a>.</p></details>
+    <details><summary>Does it slow down browsing?</summary><p>Aegis only decides which website addresses may open. Pages, videos and downloads don’t pass through it.</p></details>
+    <details><summary>Can I use it with a VPN?</summary><p>Proton VPN has been tested. Others may work, but some can go around the blocking. Some private addresses on a work VPN may stop working while the lock is on.</p></details>
+    <details><summary>Can I update it while it’s locked?</summary><p>No. An update needs the lock to end first, because otherwise it would be a way out. Start with a 2-hour wait until you know the app.</p></details>
+    <details><summary>Is there a version for phones or Mac?</summary><p>No. Aegis is for Windows 11 only.</p></details>
+  </div>
+</section>
+</div>
+
+<section class="end" id="download">
+  <div class="sky" aria-hidden="true"><img loading="lazy" src="assets/dawn.webp" alt="" width="2080" height="900"></div>
+  <div class="wrap">
+    <h2>You’re thinking clearly right now. Use it.</h2>
+    <div class="row">
+      <a class="btn" href="https://github.com/SP2502/Aegis/releases/download/v1.0.0/Aegis-1.0.0-Windows-x64.zip"><svg aria-hidden="true"><use href="#i-download"/></svg>Download for Windows</a>
+      <a class="btn ghost" href="https://github.com/SP2502/Aegis/releases/tag/v1.0.0">What’s new</a>
+    </div>
+    <p class="fine">Version 1.0.0, 55 MB, Windows 11 (64-bit). Free.</p>
+    <ol>
+      <li><strong>Unpack the whole download.</strong> Then open AegisInstaller and allow it when Windows asks.</li>
+      <li><strong>Windows may warn you.</strong> It doesn’t recognise who made the app yet. Only download it from this page or its official release page.</li>
+      <li><strong>Choose your lock.</strong> Start with 2 hours. While it’s on, you can’t update or uninstall.</li>
+    </ol>
+  </div>
+  <footer class="wrap">
+    <span class="brand"><img src="assets/logo.png" width="24" height="24" alt="">Aegis</span>
+    <a href="https://github.com/SP2502/Aegis">The code</a>
+    <a href="blog/index.html">Blog</a>
+    <a href="https://github.com/SP2502/Aegis/issues">Report a problem</a>
+    <a href="https://github.com/SP2502/Aegis/blob/main/LICENSE">Licence</a>
+  </footer>
+</section>
+</main>
+</body>
+</html>
