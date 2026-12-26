@@ -163,7 +163,22 @@ func (c *targetCache) status() TargetCacheStatus {
 }
 func (s *Server) TargetCacheStatus() TargetCacheStatus { return s.targets.status() }
 
+// upstreamAttempts: a lost packet or a slow first answer must not make a
+// website fail to open. Each attempt has its own TimeoutMS.
+const upstreamAttempts = 2
+
 func (s *Server) exchange(ctx context.Context, q *wire.Msg, tcp bool) (*wire.Msg, error) {
+	var reply *wire.Msg
+	var err error
+	for range upstreamAttempts {
+		if reply, err = s.exchangeOnce(ctx, q, tcp); err == nil || ctx.Err() != nil {
+			break
+		}
+	}
+	return reply, err
+}
+
+func (s *Server) exchangeOnce(ctx context.Context, q *wire.Msg, tcp bool) (*wire.Msg, error) {
 	if len(s.upstreams) <= 1 {
 		return s.exchangeWith(ctx, q, tcp, s.cfg.Upstream)
 	}

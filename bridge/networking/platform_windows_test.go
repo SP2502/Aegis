@@ -23,21 +23,21 @@ func TestNativeDiscoveryPreservesCancellation(t *testing.T) {
 	}
 }
 
-func TestWiFiDirectDNSInertRequiresAutomaticDNS(t *testing.T) {
+func TestPlaceholderDNSRequiresAutomaticDNS(t *testing.T) {
 	families := []Adapter{
 		{Family: "IPv4", Mode: "AUTOMATIC"},
 		{Family: "IPv6", Mode: "AUTOMATIC", Servers: []string{"fec0:0:0:ffff::1", "fec0:0:0:ffff::2", "fec0:0:0:ffff::3"}},
 	}
-	if !wifiDirectDNSInert(families) {
+	if !placeholderDNSOnly(families) {
 		t.Fatal("observed local-only Wi-Fi Direct defaults should be accepted")
 	}
 	families[0].Mode = "STATIC"
 	families[0].Servers = []string{"127.0.0.1", "1.1.1.3"}
-	if wifiDirectDNSInert(families) {
+	if placeholderDNSOnly(families) {
 		t.Fatal("the previous Wi-Fi Direct interface had a competing DNS path")
 	}
 	families[0].Mode = "AUTOMATIC"
-	if wifiDirectDNSInert(families) {
+	if placeholderDNSOnly(families) {
 		t.Fatal("automatic DNS with actual resolver addresses can still compete")
 	}
 }
@@ -194,5 +194,19 @@ func TestNativeUnelevatedMutationDenied(t *testing.T) {
 	e := (Native{}).Apply(context.Background(), Adapter{})
 	if e == nil || e.Error() != "PERMISSION_REQUIRED" {
 		t.Fatal(e)
+	}
+}
+
+func TestLocalOnlyVirtualAdapter(t *testing.T) {
+	internal := &windows.IpAdapterAddresses{IfType: windows.IF_TYPE_ETHERNET_CSMACD}
+	if !localOnlyVirtual(internal, false) {
+		t.Fatal("an internal virtual switch should not prevent filtering")
+	}
+	if localOnlyVirtual(internal, true) {
+		t.Fatal("a physical adapter was skipped")
+	}
+	internal.FirstGatewayAddress = &windows.IpAdapterGatewayAddress{}
+	if localOnlyVirtual(internal, false) {
+		t.Fatal("a virtual adapter that reaches the internet was skipped")
 	}
 }

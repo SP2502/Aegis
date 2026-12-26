@@ -443,9 +443,9 @@ func (s *Server) process(ctx context.Context, b []byte, tcp bool) []byte {
 			return out
 		}
 	}
-	run, cancel := context.WithTimeout(ctx, time.Duration(s.cfg.TimeoutMS)*time.Millisecond)
+	run, cancel := context.WithTimeout(ctx, upstreamAttempts*time.Duration(s.cfg.TimeoutMS)*time.Millisecond)
 	defer cancel()
-	// Fresh upstream ID; no trust in client-selected IDs. One retry only, for UDP truncation.
+	// Fresh upstream ID; no trust in client-selected IDs.
 	upstream := q.Copy()
 	upstream.Id = wire.Id()
 	upstream.Extra = nil

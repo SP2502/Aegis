@@ -217,7 +217,14 @@ func localWiFiDirect(adapter *windows.IpAdapterAddresses, hardware bool) bool {
 	return true
 }
 
-func wifiDirectDNSInert(families []Adapter) bool {
+// localOnlyVirtual is an internal switch, such as the ones Hyper-V, WSL and
+// Docker create: it has no way out of this PC.
+func localOnlyVirtual(adapter *windows.IpAdapterAddresses, hardware bool) bool {
+	return !hardware && adapter.FirstGatewayAddress == nil && adapter.IfType == windows.IF_TYPE_ETHERNET_CSMACD
+}
+
+// placeholderDNSOnly: Windows lists fec0 addresses where no DNS server is set.
+func placeholderDNSOnly(families []Adapter) bool {
 	for _, family := range families {
 		if family.Mode != "AUTOMATIC" {
 			return false
@@ -291,10 +298,18 @@ func discoverWindows(ctx context.Context) ([]Adapter, error) {
 				families[i].Reason = "FAMILY_DISABLED"
 			}
 		}
-		if !managed && noDNSOverride && localWiFiDirect(current, hardware[current.IfIndex]) && wifiDirectDNSInert(families) {
+		if !managed && noDNSOverride && placeholderDNSOnly(families) {
+			reason := ""
+			if localWiFiDirect(current, hardware[current.IfIndex]) {
+				reason = "WIFI_DIRECT_LOCAL_ONLY"
+			} else if localOnlyVirtual(current, hardware[current.IfIndex]) {
+				reason = "VIRTUAL_LOCAL_ONLY"
+			}
 			for i := range families {
-				families[i].dnsInert = true
-				families[i].Reason = "WIFI_DIRECT_LOCAL_ONLY"
+				if reason != "" {
+					families[i].dnsInert = true
+					families[i].Reason = reason
+				}
 			}
 		}
 	}

@@ -869,3 +869,9 @@ Remaining, by design: Safe Mode, another operating system, taking ownership of t
 reinstalling Windows. Browsers with their own secure DNS and strict VPNs can bypass DNS
 filtering. Covered by unit tests on temporary files and simulated adapters; **not yet run
 against a real installed service**.
+
+Found while installing on a disposable GitHub-hosted Windows Server 2025 machine: an internal
+virtual switch (Hyper-V, WSL, Docker) made activation fail with NETWORK_CONFLICT. A virtual
+Ethernet adapter with no gateway, automatic DNS and only Windows placeholder servers is now
+skipped, as Wi-Fi Direct already was. A lookup whose answer is lost is now asked once more
+instead of failing after 1.5 seconds.
