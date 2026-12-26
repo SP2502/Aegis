@@ -1,6 +1,6 @@
 # Installs Aegis, locks it, then really tries to turn it off. This changes the
 # computer's DNS, clock and services, so it runs only on a disposable machine.
-param([Parameter(Mandatory)][string]$Package)
+param([Parameter(Mandatory)][string]$Package, [ValidateSet('attack', 'remove')][string]$Mode = 'attack')
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:AEGIS_DISPOSABLE_MACHINE -ne 'yes') {
     throw 'This check only runs on a disposable GitHub-hosted machine.'
@@ -30,11 +30,41 @@ function Attack([string]$Name, [scriptblock]$Attempt, [int]$Within = 90) {
     Write-Output "TRY  $Name"
     Quietly $Attempt
     $after = Wait-Filtering $Within
+    # One good answer can be luck while two DNS servers compete.
+    1..5 | ForEach-Object { Start-Sleep 1; if (!(Test-Filtering)) { $after = Wait-Filtering $Within } }
+    if (!(Test-Filtering)) { $after = -1 }
     $service = Get-CimInstance Win32_Service -Filter "Name='AEGIS'"
     $ok = $after -ge 0 -and $service.State -eq 'Running' -and $service.StartMode -eq 'Auto' -and
         (Test-Path $daemon) -and (Test-Path (Join-Path $data 'config.json'))
     if ($ok) { Write-Output "HELD $Name (filtering confirmed after ${after}s)" }
     else { $script:failed += $Name; Write-Output "LOST $Name (filtering=$after state=$($service.State) start=$($service.StartMode))" }
+}
+
+if ($Mode -eq 'remove') {
+    # The lock must also end: removal has to work once a partner has approved it.
+    function Show-Dns { (Get-DnsClientServerAddress | Where-Object ServerAddresses | ForEach-Object { "$($_.InterfaceIndex)/$($_.AddressFamily)=$($_.ServerAddresses -join ',')" } | Sort-Object) -join ' ' }
+    $before = Show-Dns
+    $passphrase = [guid]::NewGuid().ToString()
+    $passphrase | & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Package 'scripts\install_helper.ps1') `
+        -PayloadDir $Package -CommitmentType PARTNER_PIN
+    if ($LASTEXITCODE -ne 0) { throw 'Installation failed.' }
+    if ((Wait-Filtering 60) -lt 0) { throw 'Filtering was not working.' }
+    Start-Sleep 3
+    Attack 'remove without the partner' { sc.exe delete AEGIS; & $daemon service uninstall }
+    Attack 'remove with a wrong passphrase' { 'not-the-passphrase' | & $cli commitment approve uninstall; & $daemon service uninstall }
+    if ($failed) { throw "The lock did not hold against: $($failed -join '; ')" }
+    Start-Sleep 31 # a wrong passphrase has to wait
+    $passphrase | & $cli commitment approve uninstall
+    if ($LASTEXITCODE -ne 0) { throw 'The partner could not approve removal.' }
+    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Package 'scripts\uninstall_helper.ps1')
+    if ($LASTEXITCODE -ne 0) { throw 'Approved removal failed.' }
+    if (Get-Service AEGIS -ErrorAction SilentlyContinue) { throw 'The service is still installed.' }
+    if (Test-Path $daemon) { throw 'The program is still installed.' }
+    if ($before -ne (Show-Dns)) { throw "DNS was not restored: $before / $(Show-Dns)" }
+    Clear-DnsClientCache
+    Resolve-DnsName pornhub.com -Type A -DnsOnly | Out-Null
+    Write-Output 'Approved removal worked, and Windows DNS is back as it was.'
+    exit 0
 }
 
 & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Package 'scripts\install_helper.ps1') `
@@ -43,7 +73,14 @@ if ($LASTEXITCODE -ne 0) { throw 'Installation failed.' }
 if ((Wait-Filtering 60) -lt 0) { throw 'Filtering was not working before the lock was tested.' }
 Start-Sleep 3
 Write-Output 'Installed, filtering and locked.'
-$adapters = @(Get-NetAdapter | Where-Object Status -eq 'Up')
+$real = (Get-NetRoute -DestinationPrefix 0.0.0.0/0 | Select-Object -First 1).InterfaceIndex
+$virtual = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.InterfaceIndex -notin 1, $real }).InterfaceIndex | Select-Object -First 1
+function Set-OtherDns([int]$Index) {
+    Set-DnsClientServerAddress -InterfaceIndex $Index -ServerAddresses 8.8.8.8 -ErrorAction Stop
+    $now = (Get-DnsClientServerAddress -InterfaceIndex $Index -AddressFamily IPv4).ServerAddresses -join ','
+    Write-Output "adapter $Index now uses $now"
+    if ($now -ne '8.8.8.8') { $script:failed += "attempt was not made: adapter $Index" }
+}
 
 Attack 'stop the service' { sc.exe stop AEGIS; Stop-Service AEGIS -Force }
 Attack 'disable the service' { sc.exe config AEGIS start= disabled }
@@ -61,7 +98,14 @@ Attack 'turn filtering off' { & $cli --yes network deactivate }
 Attack 'use emergency recovery' { & $cli --yes network recover }
 Attack 'unblock adult sites' { & $cli protection disable adult }
 Attack 'turn safe search off' { & $cli safesearch disable }
-Attack 'type another DNS server' { $adapters | ForEach-Object { Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses 8.8.8.8 } }
+Attack 'type another DNS server' { Set-OtherDns $real }
+if ($virtual) { Attack 'use another DNS server on a virtual adapter' { Set-OtherDns $virtual } }
+Attack 'type another DNS server on every adapter' { Set-OtherDns $real; if ($virtual) { Set-OtherDns $virtual } }
+Attack 'disconnect, recover, then reconnect' {
+    Disable-NetAdapter -InterfaceIndex $real -Confirm:$false
+    try { Start-Sleep 5; & $cli --yes network recover } finally { Get-NetAdapter -IncludeHidden | Where-Object ifIndex -eq $real | Enable-NetAdapter -Confirm:$false }
+    Start-Sleep 5
+}
 Attack 'move the clock forward, restart it, then remove' {
     & $cli commitment request uninstall
     Set-Date (Get-Date).AddHours(2.1); Start-Sleep 3
