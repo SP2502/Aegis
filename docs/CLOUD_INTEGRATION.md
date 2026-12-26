@@ -21,6 +21,9 @@ and attribution notices are retained. The project source archive has no explicit
 source-code license: the owner must establish that before public redistribution. Do not
 assume the data source license licenses the entire software project.
 
+The module's source is published at https://github.com/SP2502/Aegis_Database by the same author
+under the MIT License. The copy here carries the changes listed in PATCHES.md.
+
 ## Configure trust
 
 Obtain the **base64 Ed25519 public key** through an independently trusted administrative

@@ -867,8 +867,11 @@ Ways to end filtering while locked that were found by review and closed:
 
 Remaining, by design: Safe Mode, another operating system, taking ownership of the files, or
 reinstalling Windows. Browsers with their own secure DNS and strict VPNs can bypass DNS
-filtering. Covered by unit tests on temporary files and simulated adapters; **not yet run
-against a real installed service**.
+filtering, and so can an administrator who adds Windows name resolution rules. Checked with
+`scripts/windows-lock-check.ps1` on a disposable GitHub-hosted Windows Server 2025 machine: 22
+attempts to end a self-commitment and 2 to bypass a partner failed, and partner-approved removal
+restored Windows DNS. Not covered there: real Wi-Fi hardware, the Windows Wi-Fi settings page
+(simulated in unit tests only), a full reboot and Windows 11 itself.
 
 Found while installing on a disposable GitHub-hosted Windows Server 2025 machine: an internal
 virtual switch (Hyper-V, WSL, Docker) made activation fail with NETWORK_CONFLICT. A virtual

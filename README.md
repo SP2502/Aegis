@@ -55,14 +55,22 @@ To update, end the lock in the app, close it, and run `Update-Aegis.cmd` from th
 No blocker is perfect, and you should know the limits before you rely on it.
 
 - It blocks whole websites. It can't see pictures inside an app or a site you still allow.
-- Browsers with their own "secure DNS", and some VPNs, can go around it. Setup turns secure DNS
+- Browsers with their own "secure DNS", some VPNs, and Windows name rules added by an administrator
+  can go around it. Setup turns secure DNS
   off in Chrome, Edge, Brave and Firefox. Proton VPN has been tested; others may not work.
 - Someone with administrator rights and enough time can still get past the lock, for example
   through Safe Mode or by reinstalling Windows. The lock is there to outlast an urge. For more,
   use partner approval and don't use an administrator account every day.
 
-If a lock is on and Aegis itself is broken, your internet settings stay yours: open Windows
-network settings and set DNS back to automatic.
+While a lock is on, Aegis takes over DNS on every network adapter, and it removes a DNS server you
+saved for one Wi-Fi network in Windows settings. A work VPN's internal names may stop working. If
+Aegis breaks your internet while it's locked, restart the PC. If that doesn't help, run
+`"C:\Program Files\AEGIS\aegisctl.exe" --yes network recover` as administrator. It repairs the
+connection, and blocking comes back afterwards.
+
+Each release is installed on a throwaway Windows machine that then tries to turn it off:
+see [the check](scripts/windows-lock-check.ps1). That machine runs Windows Server 2025 without
+Wi-Fi, so it doesn't prove everything about your PC.
 
 Aegis isn't medical care. If this is hurting your life, a doctor or therapist can help.
 
@@ -80,5 +88,6 @@ See [architecture](docs/ARCHITECTURE.md), [security](docs/SECURITY.md),
 
 ## Licence
 
-[GPL-3.0](LICENSE). Bundled parts keep their own licences: Inter (SIL OFL) and
+[GPL-3.0](LICENSE). Bundled parts keep their own licences: Inter (SIL OFL), the
+block list reader from [Aegis_Database](https://github.com/SP2502/Aegis_Database) (MIT) and
 [The Block List Project](third_party/aegis-intelligence/BLOCKLISTPROJECT-NOTICE.txt).
