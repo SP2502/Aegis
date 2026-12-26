@@ -1,7 +1,9 @@
 # Installs a release package on a throwaway hosted machine, locks it, and tries
-# to turn it off. Manual only: it changes that machine's DNS, clock and services.
+# to turn it off. Runs for every published release, or by hand: it changes that machine's DNS, clock and services.
 name: Lock check (disposable machine)
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       tag:
@@ -25,7 +27,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
         run: |
           gh release download $env:TAG -R $env:GITHUB_REPOSITORY -p '*.zip' -D pkg
           if ($LASTEXITCODE -ne 0) { throw 'No package' }

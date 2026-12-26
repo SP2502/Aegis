@@ -1,0 +1,19 @@
+name: Problem or test report
+description: Something broke, or you tested Aegis and want to say how it went
+body:
+  - type: markdown
+    attributes:
+      value: This page is public. Leave out websites you visited and anything personal.
+  - type: input
+    attributes:
+      label: Aegis version
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Windows version, network type and VPN
+  - type: textarea
+    attributes:
+      label: What you did, what you expected and what happened
+    validations:
+      required: true
