@@ -16,6 +16,8 @@ class CommitmentLockData {
     this.partnerNickname = '',
     this.recoveryPolicy = '',
     this.approvalState = '',
+    this.recoveryState = '',
+    this.recoveryAt = '',
   });
 
   final String
@@ -33,6 +35,10 @@ class CommitmentLockData {
   /// The service's own verdict on a pending request: WAITING, READY or
   /// UNAVAILABLE. Preferred over comparing times with this PC's clock.
   final String approvalState;
+
+  /// The 7-day way out of a partner lock: '', WAITING or READY.
+  final String recoveryState;
+  final String recoveryAt;
 
   bool get isWaiting =>
       unlockRequested &&
@@ -231,6 +237,8 @@ class InstallerService {
         unlockRequested: status['pending_action'] == 'UNINSTALL',
         unlockReadyAt: status['ready_at'] as String? ?? '',
         approvalState: status['approval_state'] as String? ?? '',
+        recoveryState: status['recovery_state'] as String? ?? '',
+        recoveryAt: status['recovery_at'] as String? ?? '',
       );
     } catch (_) {
       return null;
@@ -239,6 +247,16 @@ class InstallerService {
 
   static Future<void> approvePartnerRemoval(String passphrase) async {
     await _guardCommand(['approve', 'uninstall'], secret: passphrase);
+  }
+
+  static Future<CommitmentLockData?> startPartnerRecovery() async {
+    await _guardCommand(['recover']);
+    return readCommitmentLock();
+  }
+
+  static Future<CommitmentLockData?> endPartnerLock() async {
+    await _guardCommand(['turn-off']);
+    return readCommitmentLock();
   }
 
   static Future<CommitmentLockData?> requestUnlockCooldown() async {

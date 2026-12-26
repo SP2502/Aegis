@@ -884,3 +884,25 @@ ended filtering while locked, because an unsupported adapter blocked reattachmen
 locked, every adapter with readable settings and no organization policy is now covered and
 given back afterwards. A DNS server saved for the connected Wi-Fi network in Windows settings
 is removed while locked and is not put back.
+
+## One-file setup (2026-12-26)
+
+`cmd/aegis-setup` (build tag `setup`) embeds the release zip, asks for administrator
+approval, unpacks into an administrator-only folder under the Windows Temp folder, runs
+`AegisInstaller.exe` and removes the folder. Published as `Aegis-1.0.0-Setup.exe` on the
+v1.0.0 release. Verified: unpacked files are identical to the released zip, and the public
+download matches the built file. Not verified: a full install started from this file.
+
+## Partner lock recovery (2026-12-26)
+
+A partner lock can now end without the partner: `commitment recover` starts a 7-day wait
+(`partner_recovery` over IPC, elevated administrator only). After it, `turn-off` is allowed
+for 24 hours; no other action is. Cancelling discards the wait. Shown on the lock screen,
+in the uninstaller and in setup. Unit tested. Not released, and not tried on an installed
+service or across a real 7 days. As with self-commitment, changing the clock while the PC
+is off can shorten the wait.
+
+## Health report copy (2026-12-26)
+
+The check-results window has a "Copy report" button: Windows version and each check result;
+failures show only their error code. Widget tested. Not released.

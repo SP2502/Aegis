@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/backend/controller.dart';
 import '../../core/backend/models.dart';
@@ -95,7 +98,9 @@ class _HealthPageState extends State<HealthPage> {
   Future<void> _runChecks(List<_Check> checks) async {
     if (runningDiagnostics) return;
     setState(() => runningDiagnostics = true);
-    final results = <(_Check, String)>[];
+    // The third value is what may be shared: an error's code, never its text,
+    // which could name a file or a website.
+    final results = <(_Check, String, String)>[];
     try {
       for (final check in checks) {
         try {
@@ -103,9 +108,10 @@ class _HealthPageState extends State<HealthPage> {
             await widget.controller.client.call(check.operation),
             check.operation,
           );
-          results.add((check, check.describe(result)));
+          final text = check.describe(result);
+          results.add((check, text, text));
         } on BackendException catch (error) {
-          results.add((check, error.message));
+          results.add((check, error.message, 'Failed: ${error.code}'));
         }
       }
       await widget.controller.refresh();
@@ -124,7 +130,7 @@ class _HealthPageState extends State<HealthPage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final (check, result) in results)
+                for (final (check, result, _) in results)
                   Padding(
                     padding: const EdgeInsets.only(bottom: AegisSpacing.md),
                     child: InfoRow(check.label, result),
@@ -134,6 +140,22 @@ class _HealthPageState extends State<HealthPage> {
           ),
         ),
         actions: [
+          TextButton(
+            onPressed: () async {
+              await Clipboard.setData(
+                ClipboardData(
+                  text: [
+                    'Aegis health report',
+                    'Windows: ${Platform.operatingSystemVersion}',
+                    for (final (check, _, shared) in results)
+                      '${check.label}: ${shared.replaceAll('\n', ' ')}',
+                  ].join('\n'),
+                ),
+              );
+              if (context.mounted) notice(context, 'Report copied.');
+            },
+            child: const Text('Copy report'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Done'),

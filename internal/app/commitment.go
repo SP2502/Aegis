@@ -183,6 +183,20 @@ func (h *Host) AddBlock(ctx context.Context, version uint64, rule policy.Rule) (
 	})
 }
 
+// RequestPartnerRecovery starts the long wait for a lost or unavailable partner.
+func (h *Host) RequestPartnerRecovery(ctx context.Context, version uint64) (uint64, error) {
+	return h.mutate(ctx, version, func(next *config.Config) error {
+		previous := next.Commitment.RecoveryAt
+		if err := next.Commitment.RequestRecovery(h.GuardTime()); err != nil {
+			return fmt.Errorf("%w: %v", ErrLocked, err)
+		}
+		if next.Commitment.RecoveryAt.Equal(previous) {
+			return errPolicyUnchanged
+		}
+		return nil
+	})
+}
+
 func (h *Host) CancelCooldown(ctx context.Context, version uint64) (uint64, error) {
 	return h.mutate(ctx, version, func(next *config.Config) error {
 		if err := next.Commitment.CancelApproval(h.GuardTime()); err != nil {

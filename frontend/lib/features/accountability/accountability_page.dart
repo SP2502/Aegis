@@ -245,6 +245,10 @@ class _AccountabilityPageState extends State<AccountabilityPage> {
               const SizedBox(height: AegisSpacing.lg),
               _pendingRequest(pending, guard, canAct),
             ],
+            if (locked && partner) ...[
+              const SizedBox(height: AegisSpacing.lg),
+              _partnerRecovery(guard, canAct),
+            ],
             if (locked && (hours > 0 || partner)) ...[
               const SizedBox(height: AegisSpacing.lg),
               SectionCard(
@@ -361,7 +365,7 @@ class _AccountabilityPageState extends State<AccountabilityPage> {
           (
             _Mode.partner,
             'Partner-assisted',
-            'Someone you trust approves changes with their own passphrase.',
+            'Someone you trust approves changes with their own passphrase. Without them, it takes 7 days.',
             AegisIcons.partner,
           ),
           (
@@ -427,13 +431,70 @@ class _AccountabilityPageState extends State<AccountabilityPage> {
                       : _run(
                           ['commitment', 'arm-partner'],
                           'Enable partner-assisted commitment',
-                          'Aegis can’t be turned off, removed or updated without your partner. It also keeps blocking on every network you join. Windows will ask for administrator approval. Your partner then enters their passphrase in the authorization window.',
+                          'Aegis can’t be turned off, removed or updated without your partner, or a 7-day wait. It also keeps blocking on every network you join. Windows will ask for administrator approval. Your partner then enters their passphrase in the authorization window.',
                           'Partner-assisted commitment enabled.',
                         ),
             child: const Text('Lock it'),
           ),
         ],
       ],
+    );
+  }
+
+  Widget _partnerRecovery(Json guard, bool canAct) {
+    final state = guard['recovery_state'];
+    final at = guard['recovery_at'];
+    return SectionCard(
+      title: 'If your partner can’t help',
+      subtitle: switch (state) {
+        'READY' => 'The 7 days are over. You have 24 hours to end the lock.',
+        'WAITING' when at is String =>
+          'You can end the lock from ${dateLabel(at)}. It stays on until then.',
+        _ =>
+          'For a lost passphrase or a partner who is gone: wait 7 days, then end the lock without them.',
+      },
+      child: Wrap(
+        spacing: AegisSpacing.md,
+        runSpacing: AegisSpacing.sm,
+        children: [
+          if (state == 'READY')
+            FilledButton(
+              onPressed: canAct
+                  ? () => _run(
+                      ['commitment', 'turn-off'],
+                      'End the partner lock?',
+                      'Your filter settings will be kept. Windows will ask for administrator approval.',
+                      'Lock ended.',
+                    )
+                  : null,
+              child: const Text('End the lock'),
+            ),
+          if (state == 'WAITING' || state == 'READY')
+            OutlinedButton(
+              onPressed: canAct
+                  ? () => _run(
+                      ['commitment', 'cancel'],
+                      'Keep the partner lock?',
+                      'The wait is discarded. Starting again takes another 7 days.',
+                      'Wait canceled.',
+                    )
+                  : null,
+              child: const Text('Cancel the wait'),
+            )
+          else
+            OutlinedButton(
+              onPressed: canAct
+                  ? () => _run(
+                      ['commitment', 'recover'],
+                      'Start the 7-day wait?',
+                      'The lock stays on for 7 days. You then have 24 hours to end it. Windows will ask for administrator approval.',
+                      '7-day wait started.',
+                    )
+                  : null,
+              child: const Text('Start 7-day wait'),
+            ),
+        ],
+      ),
     );
   }
 

@@ -13,6 +13,12 @@ import (
 const (
 	partnerIterations = 600_000
 	partnerRetryDelay = 30 * time.Second
+
+	// A lost passphrase must not lock a device forever, and nobody should be
+	// able to hold another person's computer closed. The wait is long enough to
+	// outlast an urge; the window after it is long enough not to be missed.
+	partnerRecoveryDelay  = 7 * 24 * time.Hour
+	partnerRecoveryWindow = 24 * time.Hour
 )
 
 func (g Guard) PartnerManaged() bool { return g.PartnerSalt != "" || g.PartnerHash != "" }
@@ -89,6 +95,34 @@ func (g *Guard) ApprovePartner(now time.Time, secret string, action Action, vers
 	return true, nil
 }
 
+// RequestRecovery starts the wait that ends a partner commitment without the
+// partner. Asking again keeps the deadline.
+func (g *Guard) RequestRecovery(now time.Time) error {
+	if err := g.validatePartner(); err != nil {
+		return err
+	}
+	now = now.UTC()
+	if now.Before(g.LastObserved) {
+		return fmt.Errorf("clock moved backwards; restriction retained")
+	}
+	g.LastObserved = now
+	if g.RecoveryAt.IsZero() || !now.Before(g.RecoveryAt.Add(partnerRecoveryWindow)) {
+		g.RecoveryAt = now.Add(partnerRecoveryDelay)
+	}
+	return nil
+}
+
+// Recovery reports "WAITING" or "READY", or "" when no recovery is in progress.
+func (g Guard) Recovery(now time.Time) string {
+	switch {
+	case g.RecoveryAt.IsZero() || !now.Before(g.RecoveryAt.Add(partnerRecoveryWindow)):
+		return ""
+	case now.Before(g.RecoveryAt) || now.Before(g.LastObserved):
+		return "WAITING"
+	}
+	return "READY"
+}
+
 func (g *Guard) CancelApproval(now time.Time) error {
 	if !g.PartnerManaged() {
 		return g.CancelCooldown(now)
@@ -96,10 +130,11 @@ func (g *Guard) CancelApproval(now time.Time) error {
 	if err := g.validatePartner(); err != nil {
 		return err
 	}
-	if g.State != Authorized || now.Before(g.LastObserved) {
-		return fmt.Errorf("no partner approval can be cancelled")
+	if g.State != Authorized && g.RecoveryAt.IsZero() || now.Before(g.LastObserved) {
+		return fmt.Errorf("no partner request can be cancelled")
 	}
 	g.clearPartnerApproval(now)
+	g.RecoveryAt = time.Time{}
 	return nil
 }
 
@@ -110,6 +145,12 @@ func (g *Guard) ConsumeApproval(now time.Time, action Action, version uint64) er
 	if err := g.validatePartner(); err != nil {
 		return err
 	}
+	// The wait only ends the commitment itself; nothing else needs it.
+	if action == TurnOffGuard && g.Recovery(now) == "READY" {
+		g.clearPartnerApproval(now)
+		g.RecoveryAt = time.Time{}
+		return nil
+	}
 	if g.State != Authorized || g.PendingAction != action || g.PendingVersion != version ||
 		now.Before(g.LastObserved) || !now.Before(g.ReadyAt.Add(approvalWindow)) {
 		return fmt.Errorf("matching, unexpired partner approval required")
@@ -119,5 +160,5 @@ func (g *Guard) ConsumeApproval(now time.Time, action Action, version uint64) er
 }
 
 func (g *Guard) clearPartnerApproval(now time.Time) {
-	*g = Guard{State: Active, LastObserved: now.UTC(), PartnerSalt: g.PartnerSalt, PartnerHash: g.PartnerHash}
+	*g = Guard{State: Active, LastObserved: now.UTC(), PartnerSalt: g.PartnerSalt, PartnerHash: g.PartnerHash, RecoveryAt: g.RecoveryAt}
 }

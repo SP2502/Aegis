@@ -15,6 +15,10 @@ func (h *Handler) guardSummary() map[string]any {
 		"cooldown_hours": guard.CooldownHours, "partner_managed": guard.PartnerManaged(),
 		"mode_changes": true,
 	}
+	if now := h.host.GuardTime(); guard.Recovery(now) != "" {
+		status["recovery_state"] = guard.Recovery(now)
+		status["recovery_at"] = guard.RecoveryAt
+	}
 	if guard.PendingAction != "" {
 		now := h.host.GuardTime()
 		action := guard.PendingAction
@@ -80,6 +84,11 @@ func (h *Handler) commitmentChange(ctx context.Context, r protocol.Request) prot
 			return invalid("Partner secret and supported approval action required")
 		}
 		version, err = h.host.ApprovePartner(ctx, input.ExpectedVersion, input.Action, input.Secret)
+	case "partner_recovery":
+		if input.Hours != nil || input.Action != "" || input.Secret != "" {
+			return invalid("Unexpected recovery parameters")
+		}
+		version, err = h.host.RequestPartnerRecovery(ctx, input.ExpectedVersion)
 	case "request":
 		if input.Hours != nil || input.Secret != "" || !input.Action.Valid() {
 			return invalid("Supported commitment action required")

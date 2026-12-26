@@ -38,7 +38,7 @@ separate elevated administrative helper/workflow. The backend performs token che
 of UI behavior. This repository does not implement a Flutter elevation dialog/helper.
 
 While a voluntary commitment is locked, administrators have read-only access to the service, its
-registration, program files and data, until the chosen wait or partner approval has finished.
+registration, program files and data, until the chosen wait or partner approval has finished. A partner lock also ends after a 7-day wait started by an administrator, so a lost passphrase or an unwilling partner cannot hold a PC closed for good.
 There is no driver, hidden file or critical process. Safe Mode and taking ownership of the files
 remain possible for repair. Without a lock, local administrators/device owners remain trusted
 and can stop/remove/change the service.

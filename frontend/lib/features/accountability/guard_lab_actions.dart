@@ -48,6 +48,7 @@ Future<void> runGuardLabAction(
   }
   payload['command'] = switch (command) {
     'approve' => 'approve_partner',
+    'recover' => 'partner_recovery',
     _ => command.replaceAll('-', '_'),
   };
   if (command.endsWith('cooldown')) {

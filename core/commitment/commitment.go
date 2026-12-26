@@ -31,10 +31,11 @@ type Guard struct {
 	PartnerSalt    string    `json:"partner_salt,omitempty"`
 	PartnerHash    string    `json:"partner_hash,omitempty"`
 	RetryAfter     time.Time `json:"retry_after,omitzero"`
+	RecoveryAt     time.Time `json:"recovery_at,omitzero"`
 }
 
 func (g Guard) Validate() error {
-	if g.PartnerManaged() || !g.RetryAfter.IsZero() {
+	if g.PartnerManaged() || !g.RetryAfter.IsZero() || !g.RecoveryAt.IsZero() {
 		return g.validatePartner()
 	}
 	if g.CooldownHours != 0 || g.PendingAction != "" || g.PendingVersion != 0 || !g.RequestedAt.IsZero() {

@@ -73,7 +73,7 @@ cannot perform A operations. Sensitive rule/config reads also use A for privacy.
 | config.update | A | `expected_version`, optional explicit_enabled/custom_enabled (at least one) |
 | config.validate | A | `{}`; validates ACTIVE_RUNTIME_CONFIGURATION, not arbitrary disk files |
 | commitment.getStatus | A | `{}`; portable state; os_guard_enforced:false |
-| commitment.requestChange | A | `expected_version` and `command`. Self-managed mode uses `arm_cooldown` with `hours` and `request` with an action. Partner mode uses `arm_partner` with a private `secret` and `approve_partner` with a secret and action. Actions are `DISABLE_ADULT_FILTER`, `DISABLE_SAFESEARCH`, and `UNINSTALL`. `cancel` discards the pending approval. The reviewed removal command consumes its approval using `authorize_uninstall`. |
+| commitment.requestChange | A | `expected_version` and `command`. Self-managed mode uses `arm_cooldown` with `hours` and `request` with an action. Partner mode uses `arm_partner` with a private `secret` and `approve_partner` with a secret and action. Actions are `DISABLE_ADULT_FILTER`, `DISABLE_SAFESEARCH`, and `UNINSTALL`. `cancel` discards the pending approval. The reviewed removal command consumes its approval using `authorize_uninstall`. `partner_recovery` (no other fields) starts a 7-day wait that then allows only `turn_off`, for 24 hours; `commitment.getStatus` reports `recovery_state` (`WAITING` or `READY`) and `recovery_at`. |
 | events.listRecent | R | `{}`; bounded operational events without DNS names |
 | events.clear | A | `{}`; clears in-memory history |
 | events.subscribe | R | NOT_IMPLEMENTED; streaming contract reserved |

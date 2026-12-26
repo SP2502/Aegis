@@ -112,6 +112,36 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(commands.last, ['commitment', 'switch-partner']);
+
+      // The way out without the partner: start, wait, then end the lock.
+      Future<void> confirm(String button) async {
+        await tester.ensureVisible(find.text(button));
+        await tester.tap(find.text(button));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Continue'));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> show(Json guard) async {
+        session.guard = {'locked': true, 'partner_managed': true, ...guard};
+        await controller.refresh();
+        await tester.pumpAndSettle();
+      }
+
+      await show({});
+      expect(find.text('End the lock'), findsNothing);
+      await confirm('Start 7-day wait');
+      expect(commands.last, ['commitment', 'recover']);
+      await show({
+        'recovery_state': 'WAITING',
+        'recovery_at': '2027-01-02T10:00:00Z',
+      });
+      expect(find.text('End the lock'), findsNothing);
+      await confirm('Cancel the wait');
+      expect(commands.last, ['commitment', 'cancel']);
+      await show({'recovery_state': 'READY'});
+      await confirm('End the lock');
+      expect(commands.last, ['commitment', 'turn-off']);
     },
     skip: !Platform.isWindows, // Uses the Windows approval prompt.
   );

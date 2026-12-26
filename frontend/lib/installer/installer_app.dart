@@ -403,7 +403,7 @@ class _InstallerAppState extends State<InstallerApp> {
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
-                'v1.0.0',
+                'v1.0.1',
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 10,
@@ -1244,7 +1244,7 @@ class _InstallerAppState extends State<InstallerApp> {
             icon: Icons.pin_outlined,
             title: 'Partner Holds the Authorization Passcode',
             description:
-                'Your partner sets a confidential passcode that only they know. The device owner does not have access to this code.',
+                'Your partner sets a confidential passcode that only they know. If it is ever lost, ending the lock without it takes 7 days.',
           ),
           const SizedBox(height: 14),
           _buildInfoCard(
@@ -1509,7 +1509,7 @@ class _InstallerAppState extends State<InstallerApp> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'I agree that Aegis can’t be turned off or removed without my partner, on any network.',
+                      'I agree that Aegis can’t be turned off or removed without my partner, or a 7-day wait.',
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 12.5,

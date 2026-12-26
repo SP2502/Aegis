@@ -91,11 +91,14 @@ func executeLive(c caller, scope, action string, jsonOutput bool, args []string)
 		case len(args) == 2 && args[1] == "cancel":
 			op = "commitment.requestChange"
 			payload["command"] = "cancel"
+		case len(args) == 2 && args[1] == "recover":
+			op = "commitment.requestChange"
+			payload["command"] = "partner_recovery"
 		case len(args) == 2 && args[1] == "turn-off":
 			op = "commitment.requestChange"
 			payload["command"] = "turn_off"
 		default:
-			return fmt.Errorf("commitment status | arm-cooldown HOURS | arm-partner | request ACTION | approve ACTION | switch-cooldown HOURS | switch-partner | turn-off | cancel required")
+			return fmt.Errorf("commitment status | arm-cooldown HOURS | arm-partner | request ACTION | approve ACTION | switch-cooldown HOURS | switch-partner | recover | turn-off | cancel required")
 		}
 	case "modules":
 		if len(args) != 2 || args[1] != "list" {

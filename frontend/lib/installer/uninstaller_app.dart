@@ -312,6 +312,36 @@ class _UninstallerAppState extends State<UninstallerApp> {
     }
   }
 
+  Future<void> _partnerRecovery() async {
+    final ready = _lock?.recoveryState == 'READY';
+    try {
+      final updated = ready
+          ? await InstallerService.endPartnerLock()
+          : await InstallerService.startPartnerRecovery();
+      if (!mounted) return;
+      if (updated == null) {
+        _navigateTo(UninstallerFrameId.u17ServiceUnavailable);
+        return;
+      }
+      setState(() => _lock = updated);
+      if (ready) _navigateTo(UninstallerFrameId.u10FinalRemovalReview);
+    } catch (error) {
+      _showRequestError(error);
+    }
+  }
+
+  String get _recoveryText {
+    final at = DateTime.tryParse(_lock?.recoveryAt ?? '')?.toLocal();
+    return switch (_lock?.recoveryState) {
+      'READY' =>
+        'The 7 days are over. You have 24 hours to end the partner lock and continue removing Aegis.',
+      'WAITING' when at != null =>
+        'The wait is running. Come back on ${at.day}/${at.month}/${at.year} after ${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}. You then have 24 hours to end the lock.',
+      _ =>
+        'Ask your partner first. If the passphrase is lost or they are gone, you can wait 7 days and then end the lock without them.',
+    };
+  }
+
   Future<void> _initiateCooldown() async {
     if (_lock == null) return;
     try {
@@ -1758,7 +1788,7 @@ class _UninstallerAppState extends State<UninstallerApp> {
   Widget _buildFrameU08PartnerRecovery() {
     return _buildStandardLayout(
       title: 'Can\'t complete partner authorization?',
-      subtitle: 'Review the recovery options configured for this installation.',
+      subtitle: 'The lock stays on until one of these happens.',
       content: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
@@ -1813,7 +1843,7 @@ class _UninstallerAppState extends State<UninstallerApp> {
             ),
             const Divider(height: 24, thickness: 1),
             Text(
-              'Contact your accountability partner to authorize removal. If networking is broken, an administrator can use the separate AEGIS network recovery command.',
+              _recoveryText,
               style: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 13,
@@ -1855,9 +1885,15 @@ class _UninstallerAppState extends State<UninstallerApp> {
       secondaryActionLabel: 'Back to passcode',
       onSecondaryAction: () =>
           _navigateTo(UninstallerFrameId.u07PartnerPasscode),
-      primaryActionLabel: 'Contact your partner',
-      primaryActionEnabled: false,
-      onPrimaryAction: null,
+      primaryActionLabel: switch (_lock?.recoveryState) {
+        'READY' => 'End the lock',
+        'WAITING' => 'Waiting',
+        _ => 'Start 7-day wait',
+      },
+      primaryActionEnabled: _isAdmin && _lock?.recoveryState != 'WAITING',
+      onPrimaryAction: _isAdmin && _lock?.recoveryState != 'WAITING'
+          ? _partnerRecovery
+          : null,
     );
   }
 
