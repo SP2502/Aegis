@@ -49,6 +49,8 @@ jobs:
           config.write_text('reporting=0\n')
           PY
           echo "$GITHUB_WORKSPACE/_flutter/bin" >> "$GITHUB_PATH"
+          # A checkout by commit has no tags, and Flutter reads its version from them.
+          git -C "$GITHUB_WORKSPACE/_flutter" tag 3.47.7
       - name: Linux desktop build dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev

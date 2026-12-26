@@ -1,4 +1,3 @@
-
 import 'package:aegis_desktop/installer/installer_app.dart';
 import 'package:aegis_desktop/installer/installer_service.dart';
 import 'package:aegis_desktop/installer/uninstaller_app.dart';

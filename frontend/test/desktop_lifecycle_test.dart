@@ -161,7 +161,7 @@ void main() {
               controller: controller,
               preferences: preferences,
               openIntelligence: () {},
-            openHealth: () {},
+              openHealth: () {},
               desktopLifecycle: lifecycle,
               nativeWindow: true,
               exitFrontend: () async {},

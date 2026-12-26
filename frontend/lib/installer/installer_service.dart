@@ -18,7 +18,8 @@ class CommitmentLockData {
     this.approvalState = '',
   });
 
-  final String lockType; // 'SELF_COMMITMENT' (or 'COOLDOWN'), 'PARTNER_PIN', or 'NONE'
+  final String
+  lockType; // 'SELF_COMMITMENT' (or 'COOLDOWN'), 'PARTNER_PIN', or 'NONE'
   final bool armed;
   final String armedAt;
   final int cooldownHours;
@@ -37,9 +38,12 @@ class CommitmentLockData {
       unlockRequested &&
       (approvalState.isEmpty ? !isCooldownExpired : approvalState == 'WAITING');
 
-  bool get isPartnerPin => lockType == 'PARTNER_PIN' || lockType == 'PARTNER_ASSISTED';
-  bool get isCooldown => lockType == 'COOLDOWN' || lockType == 'SELF_COMMITMENT';
-  bool get isNoCommitment => lockType == 'NONE' || lockType == 'NO_COMMITMENT' || !armed;
+  bool get isPartnerPin =>
+      lockType == 'PARTNER_PIN' || lockType == 'PARTNER_ASSISTED';
+  bool get isCooldown =>
+      lockType == 'COOLDOWN' || lockType == 'SELF_COMMITMENT';
+  bool get isNoCommitment =>
+      lockType == 'NONE' || lockType == 'NO_COMMITMENT' || !armed;
 
   Duration get remainingCooldown {
     if (!unlockRequested || unlockReadyAt.isEmpty) {
@@ -62,7 +66,8 @@ class CommitmentLockData {
     final ready = DateTime.tryParse(unlockReadyAt);
     if (!unlockRequested || ready == null) return false;
     final now = DateTime.now();
-    return !now.isBefore(ready) && now.isBefore(ready.add(const Duration(minutes: 30)));
+    return !now.isBefore(ready) &&
+        now.isBefore(ready.add(const Duration(minutes: 30)));
   }
 
   factory CommitmentLockData.fromJson(Map<String, dynamic> json) {
@@ -113,10 +118,11 @@ class InstallerService {
   static Future<bool> isAdministrator() async {
     if (!Platform.isWindows) return true;
     try {
-      return DynamicLibrary.open('shell32.dll')
-              .lookupFunction<Int32 Function(), int Function()>(
-                'IsUserAnAdmin',
-              )() !=
+      return DynamicLibrary.open(
+            'shell32.dll',
+          ).lookupFunction<Int32 Function(), int Function()>(
+            'IsUserAnAdmin',
+          )() !=
           0;
     } catch (_) {
       return false;
@@ -248,10 +254,11 @@ class InstallerService {
     List<String> args, {
     String? secret,
   }) async {
-    final process = await Process.start(
-      '$defaultInstallDir\\aegisctl.exe',
-      ['--json', 'commitment', ...args],
-    );
+    final process = await Process.start('$defaultInstallDir\\aegisctl.exe', [
+      '--json',
+      'commitment',
+      ...args,
+    ]);
     final output = process.stdout.transform(utf8.decoder).join();
     final errors = process.stderr.transform(utf8.decoder).join();
     process.stdin.encoding = utf8;
@@ -276,11 +283,19 @@ class InstallerService {
     required String commitmentType,
     int cooldownHours = 2,
     String partnerPin = '',
-    List<String> categories = const ['adult', 'malware', 'phishing', 'gambling'],
+    List<String> categories = const [
+      'adult',
+      'malware',
+      'phishing',
+      'gambling',
+    ],
     String installDir = defaultInstallDir,
     String dataDir = defaultDataDir,
   }) async* {
-    yield {'percent': 5, 'message': 'Initializing elevated setup environment...'};
+    yield {
+      'percent': 5,
+      'message': 'Initializing elevated setup environment...',
+    };
 
     final script = findScript('install_helper.ps1');
     if (script == null) {
@@ -333,7 +348,11 @@ class InstallerService {
       final exitCode = await process.exitCode;
       final err = await errors;
       if (exitCode == 0) {
-        yield {'percent': 100, 'message': 'Setup verified the active Windows DNS path.', 'verified': true};
+        yield {
+          'percent': 100,
+          'message': 'Setup verified the active Windows DNS path.',
+          'verified': true,
+        };
       } else if (exitCode == 23) {
         yield {'code': 'EXISTING_INSTALLATION', 'error': err.trim()};
       } else {
@@ -353,7 +372,10 @@ class InstallerService {
     String dataDir = defaultDataDir,
     bool keepSettings = false,
   }) async* {
-    yield {'percent': 5, 'message': 'Verifying uninstallation authorization...'};
+    yield {
+      'percent': 5,
+      'message': 'Verifying uninstallation authorization...',
+    };
 
     final script = findScript('uninstall_helper.ps1');
     if (script == null) {

@@ -75,7 +75,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
 
   // Typed confirmation before a cooldown starts
   static const String _confirmationPhrase = 'I want to remove AEGIS';
-  final TextEditingController _statementConfirmController = TextEditingController();
+  final TextEditingController _statementConfirmController =
+      TextEditingController();
   String? _requestError;
   bool _statementMatches = false;
 
@@ -190,20 +191,34 @@ class _UninstallerAppState extends State<UninstallerApp> {
   }
 
   // --- Strict Monochrome & Cool Slate Design Tokens (ABSOLUTELY ZERO AMBER) ---
-  Color get _bgBase => _isDarkTheme ? const Color(0xFF0A0B0E) : const Color(0xFFF8FAFC);
-  Color get _surface1 => _isDarkTheme ? const Color(0xFF14161B) : const Color(0xFFFFFFFF);
-  Color get _surface2 => _isDarkTheme ? const Color(0xFF1E2128) : const Color(0xFFF1F5F9);
-  Color get _surface3 => _isDarkTheme ? const Color(0xFF262A33) : const Color(0xFFE2E8F0);
-  Color get _subtleBorder => _isDarkTheme ? const Color(0xFF23262E) : const Color(0xFFE2E8F0);
-  Color get _strongBorder => _isDarkTheme ? const Color(0xFF3A3F4B) : const Color(0xFFCBD5E1);
-  Color get _primaryText => _isDarkTheme ? const Color(0xFFF5F6F8) : const Color(0xFF0F172A);
-  Color get _secondaryText => _isDarkTheme ? const Color(0xFFA7ADBA) : const Color(0xFF475569);
-  Color get _tertiaryText => _isDarkTheme ? const Color(0xFF8A90A0) : const Color(0xFF64748B);
-  Color get _primaryCtaBg => _isDarkTheme ? const Color(0xFFFFFFFF) : const Color(0xFF0F172A);
-  Color get _primaryCtaText => _isDarkTheme ? const Color(0xFF0A0B0E) : const Color(0xFFFFFFFF);
-  Color get _successColor => _isDarkTheme ? const Color(0xFF34D399) : const Color(0xFF047857);
-  Color get _successContainer => _isDarkTheme ? const Color(0xFF0F2A22) : const Color(0xFFECFDF5);
-  Color get _errorColor => _isDarkTheme ? const Color(0xFFF87171) : const Color(0xFFB91C1C);
+  Color get _bgBase =>
+      _isDarkTheme ? const Color(0xFF0A0B0E) : const Color(0xFFF8FAFC);
+  Color get _surface1 =>
+      _isDarkTheme ? const Color(0xFF14161B) : const Color(0xFFFFFFFF);
+  Color get _surface2 =>
+      _isDarkTheme ? const Color(0xFF1E2128) : const Color(0xFFF1F5F9);
+  Color get _surface3 =>
+      _isDarkTheme ? const Color(0xFF262A33) : const Color(0xFFE2E8F0);
+  Color get _subtleBorder =>
+      _isDarkTheme ? const Color(0xFF23262E) : const Color(0xFFE2E8F0);
+  Color get _strongBorder =>
+      _isDarkTheme ? const Color(0xFF3A3F4B) : const Color(0xFFCBD5E1);
+  Color get _primaryText =>
+      _isDarkTheme ? const Color(0xFFF5F6F8) : const Color(0xFF0F172A);
+  Color get _secondaryText =>
+      _isDarkTheme ? const Color(0xFFA7ADBA) : const Color(0xFF475569);
+  Color get _tertiaryText =>
+      _isDarkTheme ? const Color(0xFF8A90A0) : const Color(0xFF64748B);
+  Color get _primaryCtaBg =>
+      _isDarkTheme ? const Color(0xFFFFFFFF) : const Color(0xFF0F172A);
+  Color get _primaryCtaText =>
+      _isDarkTheme ? const Color(0xFF0A0B0E) : const Color(0xFFFFFFFF);
+  Color get _successColor =>
+      _isDarkTheme ? const Color(0xFF34D399) : const Color(0xFF047857);
+  Color get _successContainer =>
+      _isDarkTheme ? const Color(0xFF0F2A22) : const Color(0xFFECFDF5);
+  Color get _errorColor =>
+      _isDarkTheme ? const Color(0xFFF87171) : const Color(0xFFB91C1C);
 
   // Active Milestone: 1 = Review, 2 = Remove & Restore, 3 = Complete
   int get _activeMilestone {
@@ -242,15 +257,18 @@ class _UninstallerAppState extends State<UninstallerApp> {
       return;
     }
     final lock = _lock;
-    if (lock == null || (lock.armed && !lock.isPartnerPin && !lock.isCooldown)) {
+    if (lock == null ||
+        (lock.armed && !lock.isPartnerPin && !lock.isCooldown)) {
       _navigateTo(UninstallerFrameId.u17ServiceUnavailable);
       return;
     }
     if (lock.armed && !_unlocked) {
       if (lock.isPartnerPin) {
-        _navigateTo(lock.approvalAvailable
-            ? UninstallerFrameId.u10FinalRemovalReview
-            : UninstallerFrameId.u06PartnerOverview);
+        _navigateTo(
+          lock.approvalAvailable
+              ? UninstallerFrameId.u10FinalRemovalReview
+              : UninstallerFrameId.u06PartnerOverview,
+        );
         return;
       }
       if (lock.isCooldown) {
@@ -284,7 +302,10 @@ class _UninstallerAppState extends State<UninstallerApp> {
       _navigateTo(UninstallerFrameId.u10FinalRemovalReview);
     } catch (_) {
       if (mounted) {
-        setState(() => _pinError = 'Approval failed. Check the passphrase or wait before retrying.');
+        setState(
+          () => _pinError =
+              'Approval failed. Check the passphrase or wait before retrying.',
+        );
       }
     } finally {
       if (mounted) setState(() => _checkingApproval = false);
@@ -364,9 +385,11 @@ class _UninstallerAppState extends State<UninstallerApp> {
           }
           if (pct >= 1.0) {
             _completedTaskIndex = 4;
-            _navigateTo(event['restart_required'] == true
-                ? UninstallerFrameId.u19RestartRequired
-                : UninstallerFrameId.u14RemovalComplete);
+            _navigateTo(
+              event['restart_required'] == true
+                  ? UninstallerFrameId.u19RestartRequired
+                  : UninstallerFrameId.u14RemovalComplete,
+            );
           }
         });
       }
@@ -385,7 +408,9 @@ class _UninstallerAppState extends State<UninstallerApp> {
             _buildCustomHeader(),
             Expanded(
               child: _loading
-                  ? Center(child: CircularProgressIndicator(color: _primaryText))
+                  ? Center(
+                      child: CircularProgressIndicator(color: _primaryText),
+                    )
                   : _buildCurrentFrame(),
             ),
           ],
@@ -415,7 +440,11 @@ class _UninstallerAppState extends State<UninstallerApp> {
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: _subtleBorder),
               ),
-              child: Icon(Icons.wb_twilight_rounded, size: 14, color: _primaryText),
+              child: Icon(
+                Icons.wb_twilight_rounded,
+                size: 14,
+                color: _primaryText,
+              ),
             ),
             const SizedBox(width: 8),
             Text(
@@ -431,59 +460,127 @@ class _UninstallerAppState extends State<UninstallerApp> {
             const SizedBox(width: 8),
 
             // Screen Selector (Review any of the 19 uninstaller screens)
-            if (kDebugMode) PopupMenuButton<UninstallerFrameId>(
-              tooltip: 'Current: ${_getFrameLabel(_currentFrame)} (Click to switch)',
-              initialValue: _currentFrame,
-              onSelected: (frame) => setState(() => _currentFrame = frame),
-              color: _surface1,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-                side: BorderSide(color: _subtleBorder),
-              ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                decoration: BoxDecoration(
-                  color: _surface2,
-                  borderRadius: BorderRadius.circular(5),
-                  border: Border.all(color: _subtleBorder),
+            if (kDebugMode)
+              PopupMenuButton<UninstallerFrameId>(
+                tooltip:
+                    'Current: ${_getFrameLabel(_currentFrame)} (Click to switch)',
+                initialValue: _currentFrame,
+                onSelected: (frame) => setState(() => _currentFrame = frame),
+                color: _surface1,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: BorderSide(color: _subtleBorder),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _getFrameCode(_currentFrame),
-                      style: TextStyle(fontFamily: 'Inter', fontSize: 10.5, color: _primaryText, fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(width: 2),
-                    Icon(Icons.arrow_drop_down, size: 13, color: _secondaryText),
-                  ],
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _surface2,
+                    borderRadius: BorderRadius.circular(5),
+                    border: Border.all(color: _subtleBorder),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _getFrameCode(_currentFrame),
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 10.5,
+                          color: _primaryText,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      Icon(
+                        Icons.arrow_drop_down,
+                        size: 13,
+                        color: _secondaryText,
+                      ),
+                    ],
+                  ),
                 ),
+                itemBuilder: (context) => [
+                  _buildPopupSection('Group A: Common Removal'),
+                  _buildPopupItem(
+                    UninstallerFrameId.u01RemoveAegis,
+                    'U01: Remove AEGIS',
+                  ),
+                  _buildPopupItem(
+                    UninstallerFrameId.u10FinalRemovalReview,
+                    'U10: Final Review',
+                  ),
+                  _buildPopupItem(
+                    UninstallerFrameId.u11WindowsAuthorization,
+                    'U11: Windows Authorization',
+                  ),
+                  _buildPopupItem(
+                    UninstallerFrameId.u12Removing,
+                    'U12: Removing',
+                  ),
+                  _buildPopupItem(
+                    UninstallerFrameId.u13NetworkRestoration,
+                    'U13: Network Restoration',
+                  ),
+                  _buildPopupItem(
+                    UninstallerFrameId.u14RemovalComplete,
+                    'U14: Removal Complete',
+                  ),
+                  _buildPopupSection('Group B: Self-Commitment'),
+                  _buildPopupItem(
+                    UninstallerFrameId.u02SelfCommitmentOverview,
+                    'U02: Self Overview',
+                  ),
+                  _buildPopupItem(
+                    UninstallerFrameId.u03StatementConfirmation,
+                    'U03: Statement Confirmation',
+                  ),
+                  _buildPopupItem(
+                    UninstallerFrameId.u04SelfWaitingPeriod,
+                    'U04: Self Waiting Period',
+                  ),
+                  _buildPopupItem(
+                    UninstallerFrameId.u05WaitingPeriodComplete,
+                    'U05: Waiting Complete',
+                  ),
+                  _buildPopupSection('Group C: Partner-Assisted'),
+                  _buildPopupItem(
+                    UninstallerFrameId.u06PartnerOverview,
+                    'U06: Partner Overview',
+                  ),
+                  _buildPopupItem(
+                    UninstallerFrameId.u07PartnerPasscode,
+                    'U07: Partner Passcode',
+                  ),
+                  _buildPopupItem(
+                    UninstallerFrameId.u08PartnerRecovery,
+                    'U08: Partner Recovery',
+                  ),
+                  _buildPopupSection('Group D: Errors & Recovery'),
+                  _buildPopupItem(
+                    UninstallerFrameId.u15PartialRemoval,
+                    'U15: Partial Removal',
+                  ),
+                  _buildPopupItem(
+                    UninstallerFrameId.u16NetworkRestorationFailure,
+                    'U16: Network Failure',
+                  ),
+                  _buildPopupItem(
+                    UninstallerFrameId.u17ServiceUnavailable,
+                    'U17: Service Unavailable',
+                  ),
+                  _buildPopupItem(
+                    UninstallerFrameId.u18AuthorizationFailed,
+                    'U18: Authorization Failed',
+                  ),
+                  _buildPopupItem(
+                    UninstallerFrameId.u19RestartRequired,
+                    'U19: Restart Required',
+                  ),
+                ],
               ),
-              itemBuilder: (context) => [
-                _buildPopupSection('Group A: Common Removal'),
-                _buildPopupItem(UninstallerFrameId.u01RemoveAegis, 'U01: Remove AEGIS'),
-                _buildPopupItem(UninstallerFrameId.u10FinalRemovalReview, 'U10: Final Review'),
-                _buildPopupItem(UninstallerFrameId.u11WindowsAuthorization, 'U11: Windows Authorization'),
-                _buildPopupItem(UninstallerFrameId.u12Removing, 'U12: Removing'),
-                _buildPopupItem(UninstallerFrameId.u13NetworkRestoration, 'U13: Network Restoration'),
-                _buildPopupItem(UninstallerFrameId.u14RemovalComplete, 'U14: Removal Complete'),
-                _buildPopupSection('Group B: Self-Commitment'),
-                _buildPopupItem(UninstallerFrameId.u02SelfCommitmentOverview, 'U02: Self Overview'),
-                _buildPopupItem(UninstallerFrameId.u03StatementConfirmation, 'U03: Statement Confirmation'),
-                _buildPopupItem(UninstallerFrameId.u04SelfWaitingPeriod, 'U04: Self Waiting Period'),
-                _buildPopupItem(UninstallerFrameId.u05WaitingPeriodComplete, 'U05: Waiting Complete'),
-                _buildPopupSection('Group C: Partner-Assisted'),
-                _buildPopupItem(UninstallerFrameId.u06PartnerOverview, 'U06: Partner Overview'),
-                _buildPopupItem(UninstallerFrameId.u07PartnerPasscode, 'U07: Partner Passcode'),
-                _buildPopupItem(UninstallerFrameId.u08PartnerRecovery, 'U08: Partner Recovery'),
-                _buildPopupSection('Group D: Errors & Recovery'),
-                _buildPopupItem(UninstallerFrameId.u15PartialRemoval, 'U15: Partial Removal'),
-                _buildPopupItem(UninstallerFrameId.u16NetworkRestorationFailure, 'U16: Network Failure'),
-                _buildPopupItem(UninstallerFrameId.u17ServiceUnavailable, 'U17: Service Unavailable'),
-                _buildPopupItem(UninstallerFrameId.u18AuthorizationFailed, 'U18: Authorization Failed'),
-                _buildPopupItem(UninstallerFrameId.u19RestartRequired, 'U19: Restart Required'),
-              ],
-            ),
             const Spacer(),
 
             // Middle: Three-Milestone Stepper (01 Review, 02 Remove, 03 Complete)
@@ -502,11 +599,15 @@ class _UninstallerAppState extends State<UninstallerApp> {
             // Light/Dark Theme Switcher
             IconButton(
               icon: Icon(
-                _isDarkTheme ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                _isDarkTheme
+                    ? Icons.light_mode_outlined
+                    : Icons.dark_mode_outlined,
                 size: 16,
                 color: _secondaryText,
               ),
-              tooltip: _isDarkTheme ? 'Switch to Light Theme' : 'Switch to Dark Theme',
+              tooltip: _isDarkTheme
+                  ? 'Switch to Light Theme'
+                  : 'Switch to Dark Theme',
               splashRadius: 16,
               onPressed: () => setState(() => _isDarkTheme = !_isDarkTheme),
             ),
@@ -516,7 +617,9 @@ class _UninstallerAppState extends State<UninstallerApp> {
               icon: Icon(Icons.remove, size: 16, color: _secondaryText),
               tooltip: 'Minimize',
               splashRadius: 16,
-              onPressed: widget.disableWindowManager ? null : () => windowManager.minimize(),
+              onPressed: widget.disableWindowManager
+                  ? null
+                  : () => windowManager.minimize(),
             ),
 
             // Close Window
@@ -524,7 +627,9 @@ class _UninstallerAppState extends State<UninstallerApp> {
               icon: Icon(Icons.close, size: 16, color: _secondaryText),
               tooltip: 'Close Uninstaller',
               splashRadius: 16,
-              onPressed: widget.disableWindowManager ? null : () => windowManager.destroy(),
+              onPressed: widget.disableWindowManager
+                  ? null
+                  : () => windowManager.destroy(),
             ),
           ],
         ),
@@ -539,7 +644,11 @@ class _UninstallerAppState extends State<UninstallerApp> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: isActive ? _surface3 : isDone ? _surface2 : Colors.transparent,
+        color: isActive
+            ? _surface3
+            : isDone
+            ? _surface2
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: isActive ? _primaryText : _subtleBorder),
       ),
@@ -551,7 +660,12 @@ class _UninstallerAppState extends State<UninstallerApp> {
           else
             Text(
               '$index',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 10.5, fontWeight: FontWeight.w700, color: isActive ? _primaryText : _tertiaryText),
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                color: isActive ? _primaryText : _tertiaryText,
+              ),
             ),
           const SizedBox(width: 6),
           Text(
@@ -560,7 +674,11 @@ class _UninstallerAppState extends State<UninstallerApp> {
               fontFamily: 'Inter',
               fontSize: 11,
               fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-              color: isActive ? _primaryText : isDone ? _primaryText : _tertiaryText,
+              color: isActive
+                  ? _primaryText
+                  : isDone
+                  ? _primaryText
+                  : _tertiaryText,
             ),
           ),
         ],
@@ -583,12 +701,21 @@ class _UninstallerAppState extends State<UninstallerApp> {
       height: 24,
       child: Text(
         title.toUpperCase(),
-        style: TextStyle(fontFamily: 'Inter', fontSize: 9.5, fontWeight: FontWeight.w700, color: _tertiaryText, letterSpacing: 0.8),
+        style: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 9.5,
+          fontWeight: FontWeight.w700,
+          color: _tertiaryText,
+          letterSpacing: 0.8,
+        ),
       ),
     );
   }
 
-  PopupMenuItem<UninstallerFrameId> _buildPopupItem(UninstallerFrameId id, String label) {
+  PopupMenuItem<UninstallerFrameId> _buildPopupItem(
+    UninstallerFrameId id,
+    String label,
+  ) {
     final isSelected = _currentFrame == id;
     return PopupMenuItem<UninstallerFrameId>(
       value: id,
@@ -607,24 +734,42 @@ class _UninstallerAppState extends State<UninstallerApp> {
 
   String _getFrameCode(UninstallerFrameId id) {
     switch (id) {
-      case UninstallerFrameId.u01RemoveAegis: return 'U01';
-      case UninstallerFrameId.u02SelfCommitmentOverview: return 'U02';
-      case UninstallerFrameId.u03StatementConfirmation: return 'U03';
-      case UninstallerFrameId.u04SelfWaitingPeriod: return 'U04';
-      case UninstallerFrameId.u05WaitingPeriodComplete: return 'U05';
-      case UninstallerFrameId.u06PartnerOverview: return 'U06';
-      case UninstallerFrameId.u07PartnerPasscode: return 'U07';
-      case UninstallerFrameId.u08PartnerRecovery: return 'U08';
-      case UninstallerFrameId.u10FinalRemovalReview: return 'U10';
-      case UninstallerFrameId.u11WindowsAuthorization: return 'U11';
-      case UninstallerFrameId.u12Removing: return 'U12';
-      case UninstallerFrameId.u13NetworkRestoration: return 'U13';
-      case UninstallerFrameId.u14RemovalComplete: return 'U14';
-      case UninstallerFrameId.u15PartialRemoval: return 'U15';
-      case UninstallerFrameId.u16NetworkRestorationFailure: return 'U16';
-      case UninstallerFrameId.u17ServiceUnavailable: return 'U17';
-      case UninstallerFrameId.u18AuthorizationFailed: return 'U18';
-      case UninstallerFrameId.u19RestartRequired: return 'U19';
+      case UninstallerFrameId.u01RemoveAegis:
+        return 'U01';
+      case UninstallerFrameId.u02SelfCommitmentOverview:
+        return 'U02';
+      case UninstallerFrameId.u03StatementConfirmation:
+        return 'U03';
+      case UninstallerFrameId.u04SelfWaitingPeriod:
+        return 'U04';
+      case UninstallerFrameId.u05WaitingPeriodComplete:
+        return 'U05';
+      case UninstallerFrameId.u06PartnerOverview:
+        return 'U06';
+      case UninstallerFrameId.u07PartnerPasscode:
+        return 'U07';
+      case UninstallerFrameId.u08PartnerRecovery:
+        return 'U08';
+      case UninstallerFrameId.u10FinalRemovalReview:
+        return 'U10';
+      case UninstallerFrameId.u11WindowsAuthorization:
+        return 'U11';
+      case UninstallerFrameId.u12Removing:
+        return 'U12';
+      case UninstallerFrameId.u13NetworkRestoration:
+        return 'U13';
+      case UninstallerFrameId.u14RemovalComplete:
+        return 'U14';
+      case UninstallerFrameId.u15PartialRemoval:
+        return 'U15';
+      case UninstallerFrameId.u16NetworkRestorationFailure:
+        return 'U16';
+      case UninstallerFrameId.u17ServiceUnavailable:
+        return 'U17';
+      case UninstallerFrameId.u18AuthorizationFailed:
+        return 'U18';
+      case UninstallerFrameId.u19RestartRequired:
+        return 'U19';
     }
   }
 
@@ -725,13 +870,16 @@ class _UninstallerAppState extends State<UninstallerApp> {
           : 'Administrator approval is needed to check whether a commitment applies to removal.';
     } else if (!lock.armed) {
       policyBadge = 'STANDARD REMOVAL';
-      policyDesc = 'No additional commitment is active. Standard removal applies.';
+      policyDesc =
+          'No additional commitment is active. Standard removal applies.';
     } else if (lock.isPartnerPin) {
       policyBadge = 'PARTNER-ASSISTED';
-      policyDesc = 'Partner-Assisted Commitment is configured. Removal requires your partner\'s passphrase.';
+      policyDesc =
+          'Partner-Assisted Commitment is configured. Removal requires your partner\'s passphrase.';
     } else if (lock.isCooldown) {
       policyBadge = 'SELF-COMMITMENT';
-      policyDesc = 'Self-Commitment is configured. Removal requires completing your configured ${lock.cooldownHours}-hour reflection cooldown.';
+      policyDesc =
+          'Self-Commitment is configured. Removal requires completing your configured ${lock.cooldownHours}-hour reflection cooldown.';
     } else {
       policyBadge = 'LOCKED';
       policyDesc = 'A commitment is active and removal is currently locked.';
@@ -739,7 +887,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
 
     return _buildStandardLayout(
       title: 'Remove AEGIS',
-      subtitle: 'We\'ll guide you through removing AEGIS and restoring the system settings it changed.',
+      subtitle:
+          'We\'ll guide you through removing AEGIS and restoring the system settings it changed.',
       content: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -758,16 +907,37 @@ class _UninstallerAppState extends State<UninstallerApp> {
                 children: [
                   Text(
                     'What will happen',
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: _primaryText),
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: _primaryText,
+                    ),
                   ),
                   const SizedBox(height: 14),
-                  _buildRemovalRow(Icons.inventory_2_outlined, 'Application files', 'AEGIS application components will be removed.'),
+                  _buildRemovalRow(
+                    Icons.inventory_2_outlined,
+                    'Application files',
+                    'AEGIS application components will be removed.',
+                  ),
                   const SizedBox(height: 12),
-                  _buildRemovalRow(Icons.miscellaneous_services_outlined, 'Background service', 'The AEGIS background service will be stopped and unregistered.'),
+                  _buildRemovalRow(
+                    Icons.miscellaneous_services_outlined,
+                    'Background service',
+                    'The AEGIS background service will be stopped and unregistered.',
+                  ),
                   const SizedBox(height: 12),
-                  _buildRemovalRow(Icons.settings_ethernet_rounded, 'Network settings', 'AEGIS will attempt to restore the network configuration it previously changed.'),
+                  _buildRemovalRow(
+                    Icons.settings_ethernet_rounded,
+                    'Network settings',
+                    'AEGIS will attempt to restore the network configuration it previously changed.',
+                  ),
                   const SizedBox(height: 12),
-                  _buildRemovalRow(Icons.folder_shared_outlined, 'Local data', 'Saved settings and local logs will be cleaned up based on your final review.'),
+                  _buildRemovalRow(
+                    Icons.folder_shared_outlined,
+                    'Local data',
+                    'Saved settings and local logs will be cleaned up based on your final review.',
+                  ),
                 ],
               ),
             ),
@@ -788,30 +958,65 @@ class _UninstallerAppState extends State<UninstallerApp> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(color: _surface3, borderRadius: BorderRadius.circular(6)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _surface3,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
                     child: Text(
                       policyBadge,
-                      style: TextStyle(fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w700, color: _tertiaryText, letterSpacing: 0.5),
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: _tertiaryText,
+                        letterSpacing: 0.5,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 10),
                   Text(
                     'Active Policy',
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: _primaryText),
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: _primaryText,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     policyDesc,
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 12.5, height: 1.45, color: _secondaryText),
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 12.5,
+                      height: 1.45,
+                      color: _secondaryText,
+                    ),
                   ),
                   const Divider(height: 24, thickness: 1),
                   Row(
                     children: [
-                      Icon(Icons.lock_outline_rounded, size: 14, color: _tertiaryText),
+                      Icon(
+                        Icons.lock_outline_rounded,
+                        size: 14,
+                        color: _tertiaryText,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
-                        child: Text(lock == null ? 'Status not read yet' : 'Status from the AEGIS service', style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: _tertiaryText)),
+                        child: Text(
+                          lock == null
+                              ? 'Status not read yet'
+                              : 'Status from the AEGIS service',
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 11,
+                            color: _tertiaryText,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -847,9 +1052,24 @@ class _UninstallerAppState extends State<UninstallerApp> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600, color: _primaryText)),
+              Text(
+                title,
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: _primaryText,
+                ),
+              ),
               const SizedBox(height: 2),
-              Text(description, style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _secondaryText)),
+              Text(
+                description,
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 12,
+                  color: _secondaryText,
+                ),
+              ),
             ],
           ),
         ),
@@ -866,7 +1086,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
 
     return _buildStandardLayout(
       title: 'Your personal commitment',
-      subtitle: 'This installation has a self-managed commitment. Here\'s what applies before removal can continue.',
+      subtitle:
+          'This installation has a self-managed commitment. Here\'s what applies before removal can continue.',
       content: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
@@ -880,7 +1101,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
             _buildTimelineItem(
               stepNumber: 1,
               title: 'Confirm your request',
-              subtitle: 'Type a short sentence saying you want to remove AEGIS.',
+              subtitle:
+                  'Type a short sentence saying you want to remove AEGIS.',
               statusText: 'Required',
               isCompleted: false,
             ),
@@ -888,14 +1110,16 @@ class _UninstallerAppState extends State<UninstallerApp> {
             _buildTimelineItem(
               stepNumber: 2,
               title: 'Waiting period',
-              subtitle: 'Complete your configured $hours-hour reflection waiting period.',
+              subtitle:
+                  'Complete your configured $hours-hour reflection waiting period.',
               statusText: 'Configured',
               isCompleted: false,
             ),
             const SizedBox(height: 20),
             _buildDisclosure(
               title: 'Why was this reflection period configured?',
-              content: 'During setup, you chose a self-managed commitment to ensure that changes or removal occur after a calm pause rather than an impulsive decision.',
+              content:
+                  'During setup, you chose a self-managed commitment to ensure that changes or removal occur after a calm pause rather than an impulsive decision.',
             ),
           ],
         ),
@@ -903,7 +1127,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
       secondaryActionLabel: 'Back',
       onSecondaryAction: () => _navigateTo(UninstallerFrameId.u01RemoveAegis),
       primaryActionLabel: 'Continue',
-      onPrimaryAction: () => _navigateTo(UninstallerFrameId.u03StatementConfirmation),
+      onPrimaryAction: () =>
+          _navigateTo(UninstallerFrameId.u03StatementConfirmation),
     );
   }
 
@@ -922,12 +1147,22 @@ class _UninstallerAppState extends State<UninstallerApp> {
           decoration: BoxDecoration(
             color: isCompleted ? _successContainer : _surface2,
             shape: BoxShape.circle,
-            border: Border.all(color: isCompleted ? _successColor : _strongBorder),
+            border: Border.all(
+              color: isCompleted ? _successColor : _strongBorder,
+            ),
           ),
           child: Center(
             child: isCompleted
                 ? Icon(Icons.check, size: 16, color: _successColor)
-                : Text('$stepNumber', style: TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w700, color: _primaryText)),
+                : Text(
+                    '$stepNumber',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: _primaryText,
+                    ),
+                  ),
           ),
         ),
         const SizedBox(width: 14),
@@ -935,16 +1170,42 @@ class _UninstallerAppState extends State<UninstallerApp> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: TextStyle(fontFamily: 'Inter', fontSize: 13.5, fontWeight: FontWeight.w600, color: _primaryText)),
+              Text(
+                title,
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: _primaryText,
+                ),
+              ),
               const SizedBox(height: 2),
-              Text(subtitle, style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _secondaryText)),
+              Text(
+                subtitle,
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 12,
+                  color: _secondaryText,
+                ),
+              ),
             ],
           ),
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(color: _surface3, borderRadius: BorderRadius.circular(6)),
-          child: Text(statusText, style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600, color: _tertiaryText)),
+          decoration: BoxDecoration(
+            color: _surface3,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            statusText,
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: _tertiaryText,
+            ),
+          ),
         ),
       ],
     );
@@ -969,7 +1230,13 @@ class _UninstallerAppState extends State<UninstallerApp> {
           children: [
             Text(
               'TYPE THIS SENTENCE',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w700, color: _tertiaryText, letterSpacing: 0.5),
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: _tertiaryText,
+                letterSpacing: 0.5,
+              ),
             ),
             const SizedBox(height: 8),
             Container(
@@ -981,34 +1248,64 @@ class _UninstallerAppState extends State<UninstallerApp> {
               ),
               child: Text(
                 _confirmationPhrase,
-                style: TextStyle(fontFamily: 'Inter', fontSize: 13, height: 1.45, fontStyle: FontStyle.italic, color: _primaryText),
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 13,
+                  height: 1.45,
+                  fontStyle: FontStyle.italic,
+                  color: _primaryText,
+                ),
               ),
             ),
             const SizedBox(height: 18),
             Text(
               'CONFIRMATION',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w700, color: _tertiaryText, letterSpacing: 0.5),
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: _tertiaryText,
+                letterSpacing: 0.5,
+              ),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _statementConfirmController,
               maxLines: 2,
-              style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: _primaryText),
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 13,
+                color: _primaryText,
+              ),
               onChanged: (text) {
                 setState(() {
                   final typed = text.trim().replaceFirst(RegExp(r'\.$'), '');
-                  _statementMatches = typed.toLowerCase() == _confirmationPhrase.toLowerCase();
+                  _statementMatches =
+                      typed.toLowerCase() == _confirmationPhrase.toLowerCase();
                 });
               },
               decoration: InputDecoration(
                 filled: true,
                 fillColor: _surface2,
                 hintText: 'Type the sentence above',
-                hintStyle: TextStyle(fontFamily: 'Inter', fontSize: 12.5, color: _tertiaryText),
+                hintStyle: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 12.5,
+                  color: _tertiaryText,
+                ),
                 contentPadding: const EdgeInsets.all(12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: _subtleBorder)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: _subtleBorder)),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: _strongBorder)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: _subtleBorder),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: _subtleBorder),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide(color: _strongBorder),
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -1019,7 +1316,11 @@ class _UninstallerAppState extends State<UninstallerApp> {
                 Expanded(
                   child: Text(
                     'After confirmation, the configured waiting period will begin.',
-                    style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _secondaryText),
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 12,
+                      color: _secondaryText,
+                    ),
                   ),
                 ),
               ],
@@ -1028,7 +1329,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
         ),
       ),
       secondaryActionLabel: 'Back',
-      onSecondaryAction: () => _navigateTo(UninstallerFrameId.u02SelfCommitmentOverview),
+      onSecondaryAction: () =>
+          _navigateTo(UninstallerFrameId.u02SelfCommitmentOverview),
       primaryActionLabel: 'Confirm and continue',
       primaryActionEnabled: _statementMatches,
       onPrimaryAction: _initiateCooldown,
@@ -1040,18 +1342,22 @@ class _UninstallerAppState extends State<UninstallerApp> {
   // ==========================================
   Widget _buildFrameU04SelfWaitingPeriod() {
     final lock = _lock;
-    final remaining = lock?.remainingCooldown ?? Duration(hours: lock?.cooldownHours ?? 2);
+    final remaining =
+        lock?.remainingCooldown ?? Duration(hours: lock?.cooldownHours ?? 2);
     final hoursStr = remaining.inHours.toString().padLeft(2, '0');
     final minutesStr = (remaining.inMinutes % 60).toString().padLeft(2, '0');
     final secondsStr = (remaining.inSeconds % 60).toString().padLeft(2, '0');
     final formattedTime = '$hoursStr:$minutesStr:$secondsStr';
 
     final totalSeconds = (lock?.cooldownHours ?? 2) * 3600;
-    final progress = totalSeconds > 0 ? (1.0 - (remaining.inSeconds / totalSeconds)).clamp(0.05, 0.95) : 0.5;
+    final progress = totalSeconds > 0
+        ? (1.0 - (remaining.inSeconds / totalSeconds)).clamp(0.05, 0.95)
+        : 0.5;
 
     return _buildStandardLayout(
       title: 'Waiting period in progress',
-      subtitle: 'Your configured waiting period is active. Removal can continue when it ends.',
+      subtitle:
+          'Your configured waiting period is active. Removal can continue when it ends.',
       content: Center(
         child: Container(
           width: 540,
@@ -1066,7 +1372,13 @@ class _UninstallerAppState extends State<UninstallerApp> {
             children: [
               Text(
                 'TIME REMAINING',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w700, color: _tertiaryText, letterSpacing: 0.8),
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: _tertiaryText,
+                  letterSpacing: 0.8,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -1083,7 +1395,11 @@ class _UninstallerAppState extends State<UninstallerApp> {
               const SizedBox(height: 4),
               Text(
                 'Configured duration: ${lock?.cooldownHours ?? 2} hours',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _secondaryText),
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 12,
+                  color: _secondaryText,
+                ),
               ),
               const SizedBox(height: 24),
               ClipRRect(
@@ -1099,23 +1415,50 @@ class _UninstallerAppState extends State<UninstallerApp> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Waiting period in progress', style: TextStyle(fontFamily: 'Inter', fontSize: 11, color: _tertiaryText)),
-                  Text('${(progress * 100).toInt()}% completed', style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600, color: _secondaryText)),
+                  Text(
+                    'Waiting period in progress',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 11,
+                      color: _tertiaryText,
+                    ),
+                  ),
+                  Text(
+                    '${(progress * 100).toInt()}% completed',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: _secondaryText,
+                    ),
+                  ),
                 ],
               ),
               const Divider(height: 32, thickness: 1),
               Container(
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: _surface2, borderRadius: BorderRadius.circular(8)),
+                decoration: BoxDecoration(
+                  color: _surface2,
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.access_time_rounded, size: 16, color: _secondaryText),
+                    Icon(
+                      Icons.access_time_rounded,
+                      size: 16,
+                      color: _secondaryText,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Closing this uninstaller will NOT reset your timer. The countdown persists in the background. You can reopen this uninstaller when the time has elapsed.',
-                        style: TextStyle(fontFamily: 'Inter', fontSize: 12, height: 1.45, color: _secondaryText),
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12,
+                          height: 1.45,
+                          color: _secondaryText,
+                        ),
                       ),
                     ),
                   ],
@@ -1139,7 +1482,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
   Widget _buildFrameU05WaitingPeriodComplete() {
     return _buildStandardLayout(
       title: 'Waiting period complete',
-      subtitle: 'Your configured waiting period has ended. You can continue with removal.',
+      subtitle:
+          'Your configured waiting period has ended. You can continue with removal.',
       content: Center(
         child: Container(
           width: 520,
@@ -1158,20 +1502,32 @@ class _UninstallerAppState extends State<UninstallerApp> {
                 decoration: BoxDecoration(
                   color: _successContainer,
                   shape: BoxShape.circle,
-                  border: Border.all(color: _successColor.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: _successColor.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Icon(Icons.check, size: 24, color: _successColor),
               ),
               const SizedBox(height: 16),
               Text(
                 'Reflection Requirement Satisfied',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w700, color: _primaryText),
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: _primaryText,
+                ),
               ),
               const SizedBox(height: 6),
               Text(
                 'Your configured waiting period has elapsed. You are now authorized to proceed to the Final Removal Review.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontFamily: 'Inter', fontSize: 13, height: 1.45, color: _secondaryText),
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 13,
+                  height: 1.45,
+                  color: _secondaryText,
+                ),
               ),
             ],
           ),
@@ -1180,7 +1536,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
       secondaryActionLabel: 'Cancel and close',
       onSecondaryAction: () => windowManager.destroy(),
       primaryActionLabel: 'Continue removal',
-      onPrimaryAction: () => _navigateTo(UninstallerFrameId.u10FinalRemovalReview),
+      onPrimaryAction: () =>
+          _navigateTo(UninstallerFrameId.u10FinalRemovalReview),
     );
   }
 
@@ -1190,7 +1547,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
   Widget _buildFrameU06PartnerOverview() {
     return _buildStandardLayout(
       title: 'Partner authorization',
-      subtitle: 'This installation uses partner-assisted commitment. Approval is required for the protected removal action.',
+      subtitle:
+          'This installation uses partner-assisted commitment. Approval is required for the protected removal action.',
       content: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
@@ -1206,16 +1564,38 @@ class _UninstallerAppState extends State<UninstallerApp> {
                 Container(
                   width: 36,
                   height: 36,
-                  decoration: BoxDecoration(color: _surface2, borderRadius: BorderRadius.circular(8)),
-                  child: Icon(Icons.group_outlined, size: 20, color: _primaryText),
+                  decoration: BoxDecoration(
+                    color: _surface2,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    Icons.group_outlined,
+                    size: 20,
+                    color: _primaryText,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Configured Partner Authorization', style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: _primaryText)),
-                      Text('Your partner holds the passphrase', style: TextStyle(fontFamily: 'Inter', fontSize: 12.5, color: _secondaryText)),
+                      Text(
+                        'Configured Partner Authorization',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: _primaryText,
+                        ),
+                      ),
+                      Text(
+                        'Your partner holds the passphrase',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12.5,
+                          color: _secondaryText,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1224,12 +1604,18 @@ class _UninstallerAppState extends State<UninstallerApp> {
             const Divider(height: 28, thickness: 1),
             Text(
               'Use the authorization passcode created during partner-assisted setup. The passcode will be validated locally against the stored cryptographic hash.',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 13, height: 1.5, color: _secondaryText),
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 13,
+                height: 1.5,
+                color: _secondaryText,
+              ),
             ),
             const SizedBox(height: 20),
             _buildDisclosure(
               title: 'If your trusted person is unavailable',
-              content: 'There is no delayed or automatic alternative. Removal through AEGIS needs your partner\'s passphrase.',
+              content:
+                  'There is no delayed or automatic alternative. Removal through AEGIS needs your partner\'s passphrase.',
             ),
           ],
         ),
@@ -1247,7 +1633,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
   Widget _buildFrameU07PartnerPasscode() {
     return _buildStandardLayout(
       title: 'Enter partner authorization',
-      subtitle: 'Enter the authorization passcode configured during partner-assisted setup.',
+      subtitle:
+          'Enter the authorization passcode configured during partner-assisted setup.',
       content: Center(
         child: Container(
           width: 520,
@@ -1263,43 +1650,94 @@ class _UninstallerAppState extends State<UninstallerApp> {
             children: [
               Text(
                 'AUTHORIZATION PASSCODE',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w700, color: _tertiaryText, letterSpacing: 0.5),
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: _tertiaryText,
+                  letterSpacing: 0.5,
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: _pinController,
                 obscureText: _obscurePin,
-                style: TextStyle(fontFamily: 'Inter', fontSize: 14, letterSpacing: 2, color: _primaryText),
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 14,
+                  letterSpacing: 2,
+                  color: _primaryText,
+                ),
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: _surface2,
                   hintText: 'Enter passcode',
-                  hintStyle: TextStyle(fontFamily: 'Inter', fontSize: 13, letterSpacing: 0, color: _tertiaryText),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  hintStyle: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 13,
+                    letterSpacing: 0,
+                    color: _tertiaryText,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                   suffixIcon: IconButton(
-                    icon: Icon(_obscurePin ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 18, color: _secondaryText),
+                    icon: Icon(
+                      _obscurePin
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                      size: 18,
+                      color: _secondaryText,
+                    ),
                     onPressed: () => setState(() => _obscurePin = !_obscurePin),
                   ),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: _subtleBorder)),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: _subtleBorder)),
-                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: _strongBorder)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: _subtleBorder),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: _subtleBorder),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: _strongBorder),
+                  ),
                 ),
               ),
               if (_pinError != null) ...[
                 const SizedBox(height: 8),
-                Text(_pinError!, style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _errorColor)),
+                Text(
+                  _pinError!,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 12,
+                    color: _errorColor,
+                  ),
+                ),
               ],
               const SizedBox(height: 12),
               Text(
                 'The passcode is verified locally against the configured authorization policy.',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 11.5, color: _tertiaryText),
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 11.5,
+                  color: _tertiaryText,
+                ),
               ),
               const Divider(height: 28, thickness: 1),
               InkWell(
                 onTap: () => _navigateTo(UninstallerFrameId.u08PartnerRecovery),
                 child: Text(
                   'Partner unavailable? View recovery options',
-                  style: TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w500, color: _secondaryText, decoration: TextDecoration.underline),
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: _secondaryText,
+                    decoration: TextDecoration.underline,
+                  ),
                 ),
               ),
             ],
@@ -1307,7 +1745,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
         ),
       ),
       secondaryActionLabel: 'Back',
-      onSecondaryAction: () => _navigateTo(UninstallerFrameId.u06PartnerOverview),
+      onSecondaryAction: () =>
+          _navigateTo(UninstallerFrameId.u06PartnerOverview),
       primaryActionLabel: 'Verify and continue',
       onPrimaryAction: _verifyPartnerPin,
     );
@@ -1335,16 +1774,38 @@ class _UninstallerAppState extends State<UninstallerApp> {
                 Container(
                   width: 36,
                   height: 36,
-                  decoration: BoxDecoration(color: _surface2, borderRadius: BorderRadius.circular(8)),
-                  child: Icon(Icons.hourglass_empty_rounded, size: 20, color: _primaryText),
+                  decoration: BoxDecoration(
+                    color: _surface2,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    Icons.hourglass_empty_rounded,
+                    size: 20,
+                    color: _primaryText,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Partner approval required', style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: _primaryText)),
-                      Text('Removal authorization', style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _secondaryText)),
+                      Text(
+                        'Partner approval required',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: _primaryText,
+                        ),
+                      ),
+                      Text(
+                        'Removal authorization',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12,
+                          color: _secondaryText,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1353,20 +1814,36 @@ class _UninstallerAppState extends State<UninstallerApp> {
             const Divider(height: 24, thickness: 1),
             Text(
               'Contact your accountability partner to authorize removal. If networking is broken, an administrator can use the separate AEGIS network recovery command.',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 13, height: 1.5, color: _secondaryText),
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 13,
+                height: 1.5,
+                color: _secondaryText,
+              ),
             ),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: _surface2, borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(
+                color: _surface2,
+                borderRadius: BorderRadius.circular(8),
+              ),
               child: Row(
                 children: [
-                  Icon(Icons.wb_twilight_rounded, size: 16, color: _tertiaryText),
+                  Icon(
+                    Icons.wb_twilight_rounded,
+                    size: 16,
+                    color: _tertiaryText,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Network recovery restores settings AEGIS changed and does not approve application removal.',
-                      style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _secondaryText),
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 12,
+                        color: _secondaryText,
+                      ),
                     ),
                   ),
                 ],
@@ -1376,7 +1853,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
         ),
       ),
       secondaryActionLabel: 'Back to passcode',
-      onSecondaryAction: () => _navigateTo(UninstallerFrameId.u07PartnerPasscode),
+      onSecondaryAction: () =>
+          _navigateTo(UninstallerFrameId.u07PartnerPasscode),
       primaryActionLabel: 'Contact your partner',
       primaryActionEnabled: false,
       onPrimaryAction: null,
@@ -1389,30 +1867,41 @@ class _UninstallerAppState extends State<UninstallerApp> {
   Widget _buildFrameU10FinalRemovalReview() {
     return _buildStandardLayout(
       title: 'Ready to remove AEGIS',
-      subtitle: 'Review the changes before AEGIS begins removing its components.',
+      subtitle:
+          'Review the changes before AEGIS begins removing its components.',
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              if (_lock?.armed == true) Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: _successContainer,
-                  borderRadius: BorderRadius.circular(6),
+              if (_lock?.armed == true)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _successContainer,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.check, size: 12, color: _successColor),
+                      const SizedBox(width: 4),
+                      Text(
+                        'AUTHORIZATION CONFIRMED',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: _successColor,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.check, size: 12, color: _successColor),
-                    const SizedBox(width: 4),
-                    Text(
-                      'AUTHORIZATION CONFIRMED',
-                      style: TextStyle(fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w700, color: _successColor, letterSpacing: 0.5),
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
           const SizedBox(height: 12),
@@ -1426,27 +1915,75 @@ class _UninstallerAppState extends State<UninstallerApp> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('A. Components being removed', style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600, color: _primaryText)),
+                Text(
+                  'A. Components being removed',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: _primaryText,
+                  ),
+                ),
                 const SizedBox(height: 8),
-                Text('• AEGIS Desktop Application components\n• AEGIS Windows Service (aegisd.exe)\n• Local DNS loopback binding and rules', style: TextStyle(fontFamily: 'Inter', fontSize: 12.5, height: 1.45, color: _secondaryText)),
+                Text(
+                  '• AEGIS Desktop Application components\n• AEGIS Windows Service (aegisd.exe)\n• Local DNS loopback binding and rules',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 12.5,
+                    height: 1.45,
+                    color: _secondaryText,
+                  ),
+                ),
                 const Divider(height: 24, thickness: 1),
-                Text('B. Network restoration', style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600, color: _primaryText)),
+                Text(
+                  'B. Network restoration',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: _primaryText,
+                  ),
+                ),
                 const SizedBox(height: 6),
-                Text('AEGIS will attempt to restore the network settings it changed during installation, reverting adapter DNS to automatic DHCP or previous resolvers.', style: TextStyle(fontFamily: 'Inter', fontSize: 12.5, height: 1.45, color: _secondaryText)),
+                Text(
+                  'AEGIS will attempt to restore the network settings it changed during installation, reverting adapter DNS to automatic DHCP or previous resolvers.',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 12.5,
+                    height: 1.45,
+                    color: _secondaryText,
+                  ),
+                ),
                 const Divider(height: 24, thickness: 1),
-                Text('C. Local data handling', style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600, color: _primaryText)),
+                Text(
+                  'C. Local data handling',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: _primaryText,
+                  ),
+                ),
                 const SizedBox(height: 6),
                 Row(
                   children: [
                     Checkbox(
                       value: _keepSettings,
-                      onChanged: (val) => setState(() => _keepSettings = val ?? false),
+                      onChanged: (val) =>
+                          setState(() => _keepSettings = val ?? false),
                       activeColor: _primaryText,
                       checkColor: _surface1,
                     ),
                     const SizedBox(width: 4),
                     Expanded(
-                      child: Text('Keep configuration backup in %ProgramData%\\AEGIS for future reinstallation', style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _primaryText)),
+                      child: Text(
+                        'Keep configuration backup in %ProgramData%\\AEGIS for future reinstallation',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12,
+                          color: _primaryText,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -1474,7 +2011,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
   Widget _buildFrameU11WindowsAuthorization() {
     return _buildStandardLayout(
       title: 'Windows permission required',
-      subtitle: 'Administrator approval is needed to remove the background service and restore supported system settings.',
+      subtitle:
+          'Administrator approval is needed to remove the background service and restore supported system settings.',
       content: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
@@ -1488,7 +2026,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
             _buildTimelineItem(
               stepNumber: 1,
               title: 'Windows requests approval',
-              subtitle: 'The operating system prompts for elevated privileges via User Account Control (UAC).',
+              subtitle:
+                  'The operating system prompts for elevated privileges via User Account Control (UAC).',
               statusText: 'Pending',
               isCompleted: false,
             ),
@@ -1496,7 +2035,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
             _buildTimelineItem(
               stepNumber: 2,
               title: 'AEGIS performs authorized removal',
-              subtitle: 'Stops and deletes the Windows service and resets network adapter DNS.',
+              subtitle:
+                  'Stops and deletes the Windows service and resets network adapter DNS.',
               statusText: 'Pending',
               isCompleted: false,
             ),
@@ -1504,7 +2044,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
             _buildTimelineItem(
               stepNumber: 3,
               title: 'AEGIS reports the results',
-              subtitle: 'Shows whether removal finished or what still needs attention.',
+              subtitle:
+                  'Shows whether removal finished or what still needs attention.',
               statusText: 'Final',
               isCompleted: false,
             ),
@@ -1555,18 +2096,34 @@ class _UninstallerAppState extends State<UninstallerApp> {
             child: Column(
               children: List.generate(tasks.length, (idx) {
                 final isDone = idx < _completedTaskIndex;
-                final isCurrent = idx == _completedTaskIndex && _uninstallProgress < 1.0;
+                final isCurrent =
+                    idx == _completedTaskIndex && _uninstallProgress < 1.0;
 
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Row(
                     children: [
                       if (isDone)
-                        Icon(Icons.check_circle_rounded, size: 16, color: _successColor)
+                        Icon(
+                          Icons.check_circle_rounded,
+                          size: 16,
+                          color: _successColor,
+                        )
                       else if (isCurrent)
-                        SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: _primaryText))
+                        SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: _primaryText,
+                          ),
+                        )
                       else
-                        Icon(Icons.radio_button_unchecked, size: 16, color: _tertiaryText),
+                        Icon(
+                          Icons.radio_button_unchecked,
+                          size: 16,
+                          color: _tertiaryText,
+                        ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -1574,8 +2131,14 @@ class _UninstallerAppState extends State<UninstallerApp> {
                           style: TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 13,
-                            color: isDone ? _primaryText : isCurrent ? _primaryText : _tertiaryText,
-                            fontWeight: isCurrent ? FontWeight.w600 : FontWeight.w400,
+                            color: isDone
+                                ? _primaryText
+                                : isCurrent
+                                ? _primaryText
+                                : _tertiaryText,
+                            fontWeight: isCurrent
+                                ? FontWeight.w600
+                                : FontWeight.w400,
                           ),
                         ),
                       ),
@@ -1592,7 +2155,15 @@ class _UninstallerAppState extends State<UninstallerApp> {
               children: [
                 Icon(Icons.info_outline, size: 14, color: _tertiaryText),
                 const SizedBox(width: 6),
-                Text('View network restoration details', style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _secondaryText, decoration: TextDecoration.underline)),
+                Text(
+                  'View network restoration details',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 12,
+                    color: _secondaryText,
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1610,7 +2181,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
   Widget _buildFrameU13NetworkRestoration() {
     return _buildStandardLayout(
       title: 'Restoring network settings',
-      subtitle: 'AEGIS is restoring the network configuration it previously changed.',
+      subtitle:
+          'AEGIS is restoring the network configuration it previously changed.',
       content: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
@@ -1623,19 +2195,62 @@ class _UninstallerAppState extends State<UninstallerApp> {
           children: [
             Row(
               children: [
-                Icon(Icons.settings_ethernet_rounded, size: 20, color: _primaryText),
+                Icon(
+                  Icons.settings_ethernet_rounded,
+                  size: 20,
+                  color: _primaryText,
+                ),
                 const SizedBox(width: 10),
-                Text('Windows DNS restoration', style: TextStyle(fontFamily: 'Inter', fontSize: 13.5, fontWeight: FontWeight.w600, color: _primaryText)),
+                Text(
+                  'Windows DNS restoration',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: _primaryText,
+                  ),
+                ),
               ],
             ),
             const Divider(height: 24, thickness: 1),
-            Text('Current Operation:', style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _tertiaryText)),
+            Text(
+              'Current Operation:',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 12,
+                color: _tertiaryText,
+              ),
+            ),
             const SizedBox(height: 4),
-            Text(_statusMessage, style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w500, color: _primaryText)),
+            Text(
+              _statusMessage,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: _primaryText,
+              ),
+            ),
             const SizedBox(height: 16),
-            Text('Restoration steps:', style: TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600, color: _tertiaryText)),
+            Text(
+              'Restoration steps:',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: _tertiaryText,
+              ),
+            ),
             const SizedBox(height: 6),
-            Text('1. Removing the 127.0.0.1 address AEGIS set on each adapter\n2. Restoring the DNS settings each adapter had before', style: TextStyle(fontFamily: 'Inter', fontSize: 12.5, height: 1.5, color: _secondaryText)),
+            Text(
+              '1. Removing the 127.0.0.1 address AEGIS set on each adapter\n2. Restoring the DNS settings each adapter had before',
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 12.5,
+                height: 1.5,
+                color: _secondaryText,
+              ),
+            ),
           ],
         ),
       ),
@@ -1653,7 +2268,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
   Widget _buildFrameU14RemovalComplete() {
     return _buildStandardLayout(
       title: 'AEGIS has been removed',
-      subtitle: 'Removal is complete. Here\'s a summary of the confirmed changes.',
+      subtitle:
+          'Removal is complete. Here\'s a summary of the confirmed changes.',
       content: Center(
         child: Container(
           width: 540,
@@ -1672,23 +2288,39 @@ class _UninstallerAppState extends State<UninstallerApp> {
                 decoration: BoxDecoration(
                   color: _successContainer,
                   shape: BoxShape.circle,
-                  border: Border.all(color: _successColor.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: _successColor.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Icon(Icons.check, size: 22, color: _successColor),
               ),
               const SizedBox(height: 16),
               Text(
                 'System Restored Successfully',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w700, color: _primaryText),
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: _primaryText,
+                ),
               ),
               const SizedBox(height: 16),
               _buildResultRow('Background service', 'Stopped and removed'),
               const Divider(height: 16, thickness: 1),
-              _buildResultRow('Network settings', 'Previous configuration restored'),
+              _buildResultRow(
+                'Network settings',
+                'Previous configuration restored',
+              ),
               const Divider(height: 16, thickness: 1),
-              _buildResultRow('Application files', 'Removed from Program Files'),
+              _buildResultRow(
+                'Application files',
+                'Removed from Program Files',
+              ),
               const Divider(height: 16, thickness: 1),
-              _buildResultRow('Local data', _keepSettings ? 'Preserved in ProgramData' : 'Cleaned up'),
+              _buildResultRow(
+                'Local data',
+                _keepSettings ? 'Preserved in ProgramData' : 'Cleaned up',
+              ),
             ],
           ),
         ),
@@ -1706,12 +2338,24 @@ class _UninstallerAppState extends State<UninstallerApp> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: TextStyle(fontFamily: 'Inter', fontSize: 12.5, color: _tertiaryText)),
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 12.5,
+            color: _tertiaryText,
+          ),
+        ),
         const SizedBox(width: 12),
         Flexible(
           child: Text(
             value,
-            style: TextStyle(fontFamily: 'Inter', fontSize: 12.5, fontWeight: FontWeight.w600, color: _primaryText),
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: _primaryText,
+            ),
             textAlign: TextAlign.right,
           ),
         ),
@@ -1728,8 +2372,10 @@ class _UninstallerAppState extends State<UninstallerApp> {
     return _buildErrorLayout(
       code: 'U15',
       title: 'Removal completed with remaining items',
-      description: 'Some components were removed, but one or more cleanup operations still need attention.',
-      recommendation: 'The background service has been stopped, but certain file locks in C:\\Program Files\\AEGIS could not be deleted immediately.',
+      description:
+          'Some components were removed, but one or more cleanup operations still need attention.',
+      recommendation:
+          'The background service has been stopped, but certain file locks in C:\\Program Files\\AEGIS could not be deleted immediately.',
       primaryLabel: 'Retry Cleanup',
       onPrimary: _startLiveUninstallation,
       secondaryLabel: 'Close Uninstaller',
@@ -1743,7 +2389,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
       code: 'U16',
       title: 'Removal didn\'t finish',
       description: _uninstallError ?? 'AEGIS couldn\'t complete the removal.',
-      recommendation: 'Fix the problem shown, then retry. If your internet stopped working, run "aegisctl --yes network recover" as administrator.',
+      recommendation:
+          'Fix the problem shown, then retry. If your internet stopped working, run "aegisctl --yes network recover" as administrator.',
       primaryLabel: 'Retry removal',
       onPrimary: _startLiveUninstallation,
       secondaryLabel: 'Close Uninstaller',
@@ -1756,7 +2403,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
     return _buildErrorLayout(
       code: 'U17',
       title: 'Unable to verify removal requirements',
-      description: 'AEGIS couldn\'t get the commitment status from its background service.',
+      description:
+          'AEGIS couldn\'t get the commitment status from its background service.',
       recommendation: 'Check that the AEGIS service is running, then retry.',
       primaryLabel: 'Retry Status Check',
       onPrimary: _initialize,
@@ -1771,7 +2419,8 @@ class _UninstallerAppState extends State<UninstallerApp> {
       code: 'U18',
       title: 'Authorization wasn\'t completed',
       description: _requestError ?? 'AEGIS couldn\'t complete the request.',
-      recommendation: 'Check the current status and try again. Closing this window changes nothing.',
+      recommendation:
+          'Check the current status and try again. Closing this window changes nothing.',
       primaryLabel: 'Start over',
       onPrimary: _initialize,
       secondaryLabel: 'Close Uninstaller',
@@ -1784,8 +2433,10 @@ class _UninstallerAppState extends State<UninstallerApp> {
     return _buildErrorLayout(
       code: 'U19',
       title: 'A restart is needed',
-      description: 'The service has been removed and its DNS changes restored. Windows is holding some application files open.',
-      recommendation: 'Save your work and restart Windows to finish removing those files.',
+      description:
+          'The service has been removed and its DNS changes restored. Windows is holding some application files open.',
+      recommendation:
+          'Save your work and restart Windows to finish removing those files.',
       primaryLabel: 'Finish & Restart Later',
       onPrimary: () => windowManager.destroy(),
       secondaryLabel: 'Close',
@@ -1811,12 +2462,21 @@ class _UninstallerAppState extends State<UninstallerApp> {
         children: [
           Text(
             title,
-            style: TextStyle(fontFamily: 'Inter', fontSize: 24, fontWeight: FontWeight.w700, color: _primaryText),
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              color: _primaryText,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             subtitle,
-            style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: _secondaryText),
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 13,
+              color: _secondaryText,
+            ),
           ),
           const SizedBox(height: 20),
 
@@ -1832,11 +2492,23 @@ class _UninstallerAppState extends State<UninstallerApp> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _primaryText,
                     side: BorderSide(color: _subtleBorder),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
+                    ),
                   ),
                   onPressed: onSecondaryAction,
-                  child: Text(secondaryActionLabel, style: const TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w500)),
+                  child: Text(
+                    secondaryActionLabel,
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 12),
               ],
@@ -1847,12 +2519,24 @@ class _UninstallerAppState extends State<UninstallerApp> {
                   foregroundColor: _primaryCtaText,
                   disabledBackgroundColor: _surface3,
                   disabledForegroundColor: _tertiaryText,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 14,
+                  ),
                   elevation: 0,
                 ),
                 onPressed: primaryActionEnabled ? onPrimaryAction : null,
-                child: Text(primaryActionLabel, style: const TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600)),
+                child: Text(
+                  primaryActionLabel,
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),
@@ -1897,7 +2581,11 @@ class _UninstallerAppState extends State<UninstallerApp> {
                       shape: BoxShape.circle,
                       border: Border.all(color: _strongBorder),
                     ),
-                    child: Icon(Icons.info_outline_rounded, size: 22, color: _primaryText),
+                    child: Icon(
+                      Icons.info_outline_rounded,
+                      size: 22,
+                      color: _primaryText,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -1905,12 +2593,34 @@ class _UninstallerAppState extends State<UninstallerApp> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(color: _surface3, borderRadius: BorderRadius.circular(4)),
-                          child: Text(code, style: TextStyle(fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w700, color: _tertiaryText)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _surface3,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            code,
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: _tertiaryText,
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 4),
-                        Text(title, style: TextStyle(fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w700, color: _primaryText)),
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: _primaryText,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -1919,7 +2629,12 @@ class _UninstallerAppState extends State<UninstallerApp> {
               const Divider(height: 28, thickness: 1),
               Text(
                 description,
-                style: TextStyle(fontFamily: 'Inter', fontSize: 13, height: 1.5, color: _secondaryText),
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 13,
+                  height: 1.5,
+                  color: _secondaryText,
+                ),
               ),
               const SizedBox(height: 12),
               Container(
@@ -1932,12 +2647,21 @@ class _UninstallerAppState extends State<UninstallerApp> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.lightbulb_outline_rounded, size: 16, color: _primaryText),
+                    Icon(
+                      Icons.lightbulb_outline_rounded,
+                      size: 16,
+                      color: _primaryText,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         recommendation,
-                        style: TextStyle(fontFamily: 'Inter', fontSize: 12, height: 1.4, color: _primaryText),
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12,
+                          height: 1.4,
+                          color: _primaryText,
+                        ),
                       ),
                     ),
                   ],
@@ -1954,22 +2678,45 @@ class _UninstallerAppState extends State<UninstallerApp> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: _primaryText,
                       side: BorderSide(color: _subtleBorder),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 12,
+                      ),
                     ),
                     onPressed: onSecondary,
-                    child: Text(secondaryLabel, style: const TextStyle(fontFamily: 'Inter', fontSize: 12.5)),
+                    child: Text(
+                      secondaryLabel,
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 12.5,
+                      ),
+                    ),
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _primaryCtaBg,
                       foregroundColor: _primaryCtaText,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 22,
+                        vertical: 12,
+                      ),
                       elevation: 0,
                     ),
                     onPressed: onPrimary,
-                    child: Text(primaryLabel, style: const TextStyle(fontFamily: 'Inter', fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    child: Text(
+                      primaryLabel,
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -1992,11 +2739,27 @@ class _UninstallerAppState extends State<UninstallerApp> {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-          title: Text(title, style: TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w500, color: _secondaryText)),
+          title: Text(
+            title,
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: _secondaryText,
+            ),
+          ),
           iconColor: _secondaryText,
           collapsedIconColor: _tertiaryText,
           children: [
-            Text(content, style: TextStyle(fontFamily: 'Inter', fontSize: 12, height: 1.45, color: _tertiaryText)),
+            Text(
+              content,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 12,
+                height: 1.45,
+                color: _tertiaryText,
+              ),
+            ),
           ],
         ),
       ),

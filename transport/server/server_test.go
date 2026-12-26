@@ -29,7 +29,12 @@ import (
 
 func fixtureNative(t testing.TB, native bool) (*server.Server, *app.Host, client.Client) {
 	t.Helper()
-	dir := t.TempDir()
+	// t.TempDir is too long for a Unix socket path on macOS.
+	dir, err := os.MkdirTemp("", "aegis")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(dir) })
 	socket := filepath.Join(dir, "ipc", "control.sock")
 	path := filepath.Join(dir, "config.json")
 	freeListener, e := net.Listen("tcp", "127.0.0.1:0")

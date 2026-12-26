@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"testing"
 )
@@ -248,7 +249,16 @@ func TestKnownOperationsReachCancellationBeforeDispatch(t *testing.T) {
 	}
 }
 
+// The API refuses network changes on other systems, even with a test platform.
+func windowsOnly(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS != "windows" {
+		t.Skip("network operations require Windows")
+	}
+}
+
 func TestNetworkOperationSurfaceWithInjectedPlatform(t *testing.T) {
+	windowsOnly(t)
 	h, _ := fixture(t)
 	platform := &contractPlatform{adapters: []networking.Adapter{{
 		ID: "{00000000-0000-0000-0000-000000000001}", Index: 7, Family: "IPv4",
@@ -285,6 +295,7 @@ func TestNetworkOperationSurfaceWithInjectedPlatform(t *testing.T) {
 }
 
 func TestLockedRecoveryCannotCancelPendingReattachment(t *testing.T) {
+	windowsOnly(t)
 	h, _ := fixture(t)
 	platform := &contractPlatform{adapters: []networking.Adapter{{
 		ID: "{00000000-0000-0000-0000-000000000001}", Index: 7, Family: "IPv4",
@@ -305,6 +316,7 @@ func TestLockedRecoveryCannotCancelPendingReattachment(t *testing.T) {
 }
 
 func TestNetworkCancellationHasStructuredError(t *testing.T) {
+	windowsOnly(t)
 	h, _ := fixture(t)
 	manager, err := networking.New(t.TempDir(), cancelledPlatform{}, contractResolver{})
 	if err != nil {
