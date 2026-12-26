@@ -906,3 +906,5 @@ is off can shorten the wait.
 
 The check-results window has a "Copy report" button: Windows version and each check result;
 failures show only their error code. Widget tested. Not released.
+
+- 2026-12-26: after an outside review, a locked DNS activation always resumes after a restart; setup runs PowerShell by its full path; only the three expected DLLs are installed.

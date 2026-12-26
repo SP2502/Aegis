@@ -174,7 +174,7 @@ try {
         Copy-Item -LiteralPath (Join-Path $payload "bin\$name") -Destination $install
     }
     Get-ChildItem -LiteralPath $payload -File |
-        Where-Object { $_.Extension -eq '.dll' -or $_.Name -in @('aegis_desktop.exe','AegisUninstaller.exe','native_assets.json') } |
+        Where-Object { $_.Name -in @('flutter_windows.dll','screen_retriever_windows_plugin.dll','window_manager_plugin.dll','aegis_desktop.exe','AegisUninstaller.exe','native_assets.json') } |
         Copy-Item -Destination $install
     Copy-Item -LiteralPath (Join-Path $payload 'data') -Destination $install -Recurse
     Copy-Item -LiteralPath (Join-Path $payload 'intelligence') -Destination $data -Recurse

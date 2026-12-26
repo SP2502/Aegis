@@ -71,7 +71,8 @@ func (h *Handler) network(ctx context.Context, r protocol.Request) (protocol.Res
 		if guard.Locked() && guard.CooldownHours == 0 && !guard.PartnerManaged() {
 			return fail("POLICY_LOCKED", "Commitment restrictions are active")
 		}
-		err = h.host.Network.ActivateWithResume(ctx, v.TransactionID, v.Consent, v.ResumeOnRestart)
+		// While locked, attaching always survives a restart.
+		err = h.host.Network.ActivateWithResume(ctx, v.TransactionID, v.Consent, v.ResumeOnRestart || guard.Locked())
 		result = h.host.Network.Status()
 	case "network.deactivate", "network.recover":
 		var v struct {

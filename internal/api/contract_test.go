@@ -6,11 +6,13 @@ import (
 	"aegis/transport/protocol"
 	"context"
 	"encoding/json"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
 	"runtime"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -312,6 +314,42 @@ func TestLockedRecoveryCannotCancelPendingReattachment(t *testing.T) {
 	r := call(h, admin, "network.recover", map[string]any{"consent": true})
 	if r.Success || r.Error.Code != "POLICY_LOCKED" {
 		t.Fatalf("locked recovery with untouched DNS was accepted: %#v", r)
+	}
+}
+
+func TestLockedActivationAlwaysSurvivesRestart(t *testing.T) {
+	windowsOnly(t)
+	h, _ := fixture(t)
+	platform := &contractPlatform{adapters: []networking.Adapter{{
+		ID: "{00000000-0000-0000-0000-000000000001}", Index: 7, Family: "IPv4",
+		Servers: []string{"192.0.2.53"}, Mode: "AUTOMATIC", Active: true, Supported: true,
+	}}}
+	dir := t.TempDir()
+	manager, err := networking.New(dir, platform, contractResolver{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h.host.Network = manager
+	if !call(h, admin, "commitment.requestChange", map[string]any{"expected_version": 1, "command": "arm_partner", "secret": "fixture partner phrase"}).Success {
+		t.Fatal("failed to arm Guard")
+	}
+	journal, ok := call(h, admin, "network.prepareActivation", map[string]any{}).Result.(networking.Journal)
+	if !ok {
+		t.Fatal("prepare failed")
+	}
+	if r := call(h, admin, "network.activate", map[string]any{"transaction_id": journal.TransactionID, "consent": true, "resume_on_restart": false}); !r.Success {
+		t.Fatalf("activate failed: %#v", r)
+	}
+	var saved []byte
+	filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && filepath.Ext(path) == ".json" {
+			b, _ := os.ReadFile(path)
+			saved = append(saved, b...)
+		}
+		return nil
+	})
+	if !strings.Contains(strings.ReplaceAll(string(saved), " ", ""), `"resume_on_restart":true`) {
+		t.Fatalf("a locked attach must be kept across restarts: %s", saved)
 	}
 }
 

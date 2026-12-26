@@ -96,7 +96,8 @@ try {
         Copy-Item -LiteralPath (Join-Path $PayloadDir "bin\$name") -Destination $InstallDir
     }
     Get-ChildItem -LiteralPath $PayloadDir -File | Where-Object {
-        $_.Extension -eq '.dll' -or $_.Name -in @('aegis_desktop.exe', 'AegisUninstaller.exe', 'native_assets.json')
+        $_.Name -in @('flutter_windows.dll', 'screen_retriever_windows_plugin.dll', 'window_manager_plugin.dll',
+            'aegis_desktop.exe', 'AegisUninstaller.exe', 'native_assets.json')
     } | Copy-Item -Destination $InstallDir
     Copy-Item -LiteralPath (Join-Path $PayloadDir 'data') -Destination $InstallDir -Recurse
     Copy-Item -LiteralPath (Join-Path $PayloadDir 'scripts\uninstall_helper.ps1') -Destination (Join-Path $InstallDir 'scripts')

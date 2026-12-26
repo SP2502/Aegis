@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b><a href="https://github.com/SP2502/Aegis/releases/download/v1.0.0/Aegis-1.0.0-Setup.exe">Download for Windows</a></b>
+  <b><a href="https://github.com/SP2502/Aegis/releases/download/v1.0.1/Aegis-1.0.1-Setup.exe">Download for Windows</a></b>
   &nbsp;·&nbsp; <a href="https://sp2502.github.io/Aegis/">Website</a>
   &nbsp;·&nbsp; <a href="https://sp2502.github.io/Aegis/blog/">Blog</a>
   &nbsp;·&nbsp; <a href="PRIVACY.md">Privacy</a>
@@ -61,20 +61,20 @@ tools. You can always block more.
 
 ## Install
 
-1. Download [`Aegis-1.0.0-Setup.exe`](https://github.com/SP2502/Aegis/releases/download/v1.0.0/Aegis-1.0.0-Setup.exe).
+1. Download [`Aegis-1.0.1-Setup.exe`](https://github.com/SP2502/Aegis/releases/download/v1.0.1/Aegis-1.0.1-Setup.exe).
 2. Open it and approve the Windows prompt.
 3. Choose your lock. Start with 2 hours.
 
 > [!IMPORTANT]
 > **While a lock is on, you can't update or uninstall** until your wait has finished or your
-> partner approves. In version 1.0.0, a **lost partner passphrase has no way out** inside the
-> app. Make sure your partner keeps it safe.
+> partner approves. If a partner passphrase is lost, or your partner is gone, you can start a
+> **7-day wait** (it needs administrator approval) and then end the lock without them.
 
 The app isn't code-signed yet, so Windows may show "Windows protected your PC". Choose **More
 info**, then **Run anyway**, but only for a file from this repository. To check your download:
 
 ```powershell
-Get-FileHash .\Aegis-1.0.0-Setup.exe
+Get-FileHash .\Aegis-1.0.1-Setup.exe
 ```
 
 ```text

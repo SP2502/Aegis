@@ -106,6 +106,10 @@ class CommitmentLockData {
 }
 
 class InstallerService {
+  /// A full path, so a file planted beside the installer is never run instead.
+  static const _powershell =
+      r'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe';
+
   static const String defaultInstallDir = r'C:\Program Files\AEGIS';
   static const String defaultDataDir = r'C:\ProgramData\AEGIS';
 
@@ -343,7 +347,7 @@ class InstallerService {
     ];
 
     try {
-      final process = await Process.start('powershell.exe', args);
+      final process = await Process.start(_powershell, args);
       final errors = process.stderr.transform(utf8.decoder).join();
       process.stdin.encoding = utf8;
       if (commitmentType == 'PARTNER_PIN') process.stdin.writeln(partnerPin);
@@ -415,7 +419,7 @@ class InstallerService {
     ];
 
     try {
-      final process = await Process.start('powershell.exe', args);
+      final process = await Process.start(_powershell, args);
       final errors = process.stderr.transform(utf8.decoder).join();
       final lines = process.stdout
           .transform(utf8.decoder)
