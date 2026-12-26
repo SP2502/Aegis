@@ -1,0 +1,72 @@
+name: Flutter desktop
+on:
+  push:
+    paths: ['frontend/**', 'internal/api/**', '.github/workflows/frontend.yml']
+  pull_request:
+    paths: ['frontend/**', 'internal/api/**', '.github/workflows/frontend.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CI: 'true'
+  TZ: UTC
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+jobs:
+  desktop:
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux
+          - os: windows-2022
+            target: windows
+          - os: macos-14
+            target: macos
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Pinned official Flutter SDK (3.47.7)
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          repository: flutter/flutter
+          ref: abaf9c523780a608bd46686fd5e53740a07077f8
+          path: _flutter
+          persist-credentials: false
+      - name: Disable tool telemetry before initialization
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          config = Path.home()/'.dart-tool/dart-flutter-telemetry.config'
+          config.parent.mkdir(parents=True, exist_ok=True)
+          config.write_text('reporting=0\n')
+          PY
+          echo "$GITHUB_WORKSPACE/_flutter/bin" >> "$GITHUB_PATH"
+      - name: Linux desktop build dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - run: flutter --suppress-analytics --no-version-check --version
+      - run: flutter --suppress-analytics --no-version-check pub get --enforce-lockfile
+      - name: Generated protocol operation drift
+        run: |
+          cp lib/core/backend/operations.g.dart "$RUNNER_TEMP/aegis-operations.dart"
+          python tool/generate_contract.py
+          diff -u "$RUNNER_TEMP/aegis-operations.dart" lib/core/backend/operations.g.dart
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter --suppress-analytics --no-version-check analyze --no-pub
+      - name: Tests (Linux goldens; Unix socket tests on Unix hosts)
+        run: flutter --suppress-analytics --no-version-check test --no-pub --reporter expanded
+      - name: Compile desktop runner (no service/network mutations)
+        run: flutter --suppress-analytics --no-version-check build ${{ matrix.target }} --release --no-pub
+      - name: Scope of evidence
+        if: always()
+        run: |
+          echo 'Frontend compilation and non-destructive tests only.'
+          echo 'No service installation, UAC action, DNS modification, reboot, browser test, or Phase 5B acceptance.'

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AEGIS Browser Protection</title>
+  <link rel="stylesheet" href="settings.css">
+  <script type="module" src="settings.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <span class="brand-mark" aria-hidden="true">A</span>
+    <span class="wordmark">AEGIS</span>
+  </header>
+  <main>
+    <section class="overview" aria-labelledby="protection-heading">
+      <h1 id="protection-heading">Block a site</h1>
+      <form id="quick-block">
+        <label for="site">Website address</label>
+        <input id="site" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="example.com" aria-describedby="site-help site-status" disabled>
+        <p id="site-help">Paste an address or enter a domain. AEGIS blocks the domain and its subdomains in this profile.</p>
+        <button class="primary" type="submit" disabled>Block site</button>
+        <p class="feedback" id="site-status" role="status"></p>
+      </form>
+      <div class="notice-setup" id="notice-setup">
+        <p id="notice-summary">Enable the AEGIS message for blocked sites.</p>
+        <button class="secondary" id="enable-block-page" type="button">Enable AEGIS blocked page</button>
+        <p class="feedback" id="notice-status" role="status"></p>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="manual-heading">
+      <details>
+        <summary class="card-heading">
+          <h2 id="manual-heading">Your blocked sites</h2>
+          <span class="count" id="custom-count" aria-label="Saved custom domains">—</span>
+        </summary>
+        <form id="bulk-block">
+          <label for="domains">Blocked domains</label>
+          <p id="instructions">Edit one domain per line. Delete a domain and save to remove its block.</p>
+          <textarea id="domains" rows="5" spellcheck="false" autocomplete="off" aria-describedby="instructions status" disabled></textarea>
+          <button class="secondary" type="submit" disabled>Save blocked domains</button>
+          <p class="feedback" id="status" role="status"></p>
+        </form>
+      </details>
+    </section>
+    <section class="card card-heading" aria-labelledby="safesearch-heading">
+      <div>
+        <h2 id="safesearch-heading">Google SafeSearch</h2>
+        <p>Google.com search results</p>
+      </div>
+      <span class="indicator" id="safesearch-status" role="status">Checking</span>
+    </section>
+    <section class="card" aria-labelledby="desktop-heading">
+      <div class="card-heading">
+        <h2 id="desktop-heading">Desktop block list</h2>
+        <span class="count" id="desktop-count" aria-label="Desktop domains">—</span>
+      </div>
+      <p>Apply the desktop app’s pilot block list to this browser.</p>
+      <p class="detail" id="desktop-summary">Checking browser rules…</p>
+      <button class="secondary" id="desktop-sync" type="button">Sync from desktop</button>
+      <p class="feedback" id="desktop-status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

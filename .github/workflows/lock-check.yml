@@ -1,0 +1,33 @@
+# Installs a release package on a throwaway hosted machine, locks it, and tries
+# to turn it off. Manual only: it changes that machine's DNS, clock and services.
+name: Lock check (disposable machine)
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to test
+        required: true
+permissions:
+  contents: write # needed to read a draft release
+jobs:
+  lock:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Download the package
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release download $env:TAG -R $env:GITHUB_REPOSITORY -p '*.zip' -D pkg
+          if ($LASTEXITCODE -ne 0) { throw 'No package' }
+          Expand-Archive pkg/*.zip package
+      - name: Install, lock, attack
+        shell: powershell
+        env:
+          AEGIS_DISPOSABLE_MACHINE: 'yes'
+        run: ./scripts/windows-lock-check.ps1 -Package (Join-Path $PWD 'package')

@@ -1,0 +1,17 @@
+{
+  "source": "User-supplied AEGIS_Cloud_Intelligence.zip",
+  "module": "aegis-intelligence",
+  "archive_sha256": "fe5913024338df87194df73130a3af7a862b1cfe456b99232321832830864ba6",
+  "original_files": {
+    "pkg/updater/http.go": "85bdcf238bda018c97bb86e0cb8ff0f76a95f14ee82d02146656fb468106bacd",
+    "pkg/updater/store.go": "a23e547e3929ec13d257e47a8ad0d8b3879c5181e2756dedf3fc5a8b2a275a7c",
+    "pkg/updater/store_test.go": "40566a6b87ad4786b68d8a631132475a10bdebf2e14acb669818fe33e9895fec",
+    "pkg/domain/vectors_test.go": "96c9117fa056e90abba8bbb13bf2155bceb5effa53d4443cad3878a4bc201eab",
+    "pkg/domain/domain.go": "9a0fab09d3f8903bb9044b8628482cf69c1b4dad3c6fd0ca03636fe64dfa786a",
+    "pkg/domain/domain_test.go": "2239730933c235b42852cf7cfd60f4717d834d3deb9d1d8878206bb1c7fcd751",
+    "pkg/dataset/dataset_test.go": "3c22e8df2b6c687cf089a6d39395bc7e3b1710a250e7201d81d0c688b344cd5f",
+    "pkg/dataset/dataset.go": "e7d8442dd2cf28fc6ee449db3cbbfd535ae50fae3c5380c072c7f6c82f9a9130",
+    "pkg/release/release_test.go": "2af0ce599d28f90d45789b39b82237fefa311dd3bea6f9dd19b784aa44fcb9fa",
+    "pkg/release/release.go": "87838a749354060af720ec139646f638964591297da31907d488100e19a363fc"
+  }
+}

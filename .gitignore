@@ -1,0 +1,9 @@
+/bin/
+/state/
+/dist/
+*.exe
+*.test
+*.out
+*.key
+__pycache__/
+ephemeral/
