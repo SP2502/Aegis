@@ -60,17 +60,20 @@ jobs:
         run: |
           cp lib/core/backend/operations.g.dart "$RUNNER_TEMP/aegis-operations.dart"
           python tool/generate_contract.py
-          diff -u "$RUNNER_TEMP/aegis-operations.dart" lib/core/backend/operations.g.dart
+          diff -u --strip-trailing-cr "$RUNNER_TEMP/aegis-operations.dart" lib/core/backend/operations.g.dart
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter --suppress-analytics --no-version-check analyze --no-pub
       - name: Tests (Linux goldens; Unix socket tests on Unix hosts)
         run: flutter --suppress-analytics --no-version-check test --no-pub --reporter expanded
-      - name: Keep the pictures of screens that changed
+      - name: Draw the screens again if they changed
+        if: failure() && runner.os == 'Linux'
+        run: flutter --suppress-analytics --no-version-check test --no-pub --update-goldens test/widgets_test.dart
+      - name: Keep the new pictures
         if: failure() && runner.os == 'Linux'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: changed-screens
-          path: frontend/test/**/failures/*_testImage.png
+          path: frontend/test/goldens/*.png
           if-no-files-found: ignore
           retention-days: 7
       - name: Compile desktop runner (no service/network mutations)

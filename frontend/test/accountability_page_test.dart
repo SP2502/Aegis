@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:aegis_desktop/core/backend/controller.dart';
 import 'package:aegis_desktop/core/backend/models.dart';
 import 'package:aegis_desktop/core/protocol/protocol.dart';
@@ -111,5 +113,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(commands.last, ['commitment', 'switch-partner']);
     },
+    skip: !Platform.isWindows, // Uses the Windows approval prompt.
   );
 }
