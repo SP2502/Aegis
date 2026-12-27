@@ -261,3 +261,5 @@ footer .brand { color: var(--text); margin-right: auto; }
 .day.flat { margin-top: 0; padding-top: 0; background: var(--bg); }
 .day.flat::before { content: none; }
 .day-page { background: #f3f5fb; }
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

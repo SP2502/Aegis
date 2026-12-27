@@ -8,11 +8,17 @@
 <meta name="theme-color" content="#0b0e17">
 <meta property="og:title" content="Set it while you’re strong. It holds when you’re not.">
 <meta property="og:description" content="A free Windows 11 app that blocks porn sites and stays locked while an urge passes.">
+<link rel="canonical" href="https://sp2502.github.io/Aegis/">
+<meta property="og:url" content="https://sp2502.github.io/Aegis/">
+<meta property="og:image" content="https://sp2502.github.io/Aegis/assets/dawn.webp">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Aegis", "operatingSystem": "Windows 11", "applicationCategory": "UtilitiesApplication", "softwareVersion": "1.0.2", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://sp2502.github.io/Aegis/"}</script>
 <link rel="icon" href="assets/logo.png">
 <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/dawn.webp" as="image">
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
+<script src="urge.js" defer></script>
 </head>
 <body>
 <svg hidden>
@@ -43,7 +49,7 @@
     <h1>Set it while you’re strong. It holds when you’re not.</h1>
     <p>Aegis stops porn sites from opening on your Windows PC and keeps explicit pictures out of search. When an urge comes, you can’t just switch it off.</p>
     <div class="row">
-      <a class="btn" href="https://github.com/SP2502/Aegis/releases/download/v1.0.1/Aegis-1.0.1-Setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg>Download for Windows</a>
+      <a class="btn" href="https://github.com/SP2502/Aegis/releases/download/v1.0.2/Aegis-1.0.2-Setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg>Download for Windows</a>
       <a class="btn ghost" href="#urge"><svg aria-hidden="true"><use href="#i-heart"/></svg>I’m having an urge</a>
     </div>
     <p class="fine">Free, with public code. Windows 11. No account.</p>
@@ -220,13 +226,14 @@
   <div class="wrap">
     <h2>You’re thinking clearly right now. Use it.</h2>
     <div class="row">
-      <a class="btn" href="https://github.com/SP2502/Aegis/releases/download/v1.0.1/Aegis-1.0.1-Setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg>Download for Windows</a>
-      <a class="btn ghost" href="https://github.com/SP2502/Aegis/releases/tag/v1.0.1">What’s new</a>
+      <a class="btn" href="https://github.com/SP2502/Aegis/releases/download/v1.0.2/Aegis-1.0.2-Setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg>Download for Windows</a>
+      <a class="btn ghost" href="https://github.com/SP2502/Aegis/releases/tag/v1.0.2">What’s new</a>
     </div>
-    <p class="fine">Version 1.0.1, 57 MB, Windows 11 (64-bit). Free.</p>
+    <p class="fine">Version 1.0.2, 57 MB, Windows 11 (64-bit). Free.</p>
+    <p class="fine"><strong>Early access:</strong> not yet tested on everyday Windows 11 PCs. Use your own PC, keep a backup, and check that sites you need still open before you lock.</p>
     <ol>
       <li><strong>Open the downloaded file.</strong> Allow it when Windows asks.</li>
-      <li><strong>Windows may warn you,</strong> because it doesn’t recognise who made the app yet. If you see “Windows protected your PC”, choose More info, then Run anyway. Only do this for a file from this page or its official release page.</li>
+      <li><strong>Windows may warn you,</strong> because it doesn’t recognise who made the app yet. If you see “Windows protected your PC”, choose More info, then Run anyway. Only do this for a file from this page or its official release page, and never turn Windows security off. To check the file, compare its SHA-256 with the one on the <a href="https://github.com/SP2502/Aegis#install">project page</a>.</li>
       <li><strong>Choose your lock.</strong> Start with 2 hours. While it’s on, you can’t update or uninstall.</li>
     </ol>
   </div>

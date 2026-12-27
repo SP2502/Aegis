@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ten-minute urge timer · Aegis</title>
+<meta name="description" content="A free ten-minute timer to get through a porn urge. Works in your browser. Nothing you press is saved or sent.">
+<meta name="theme-color" content="#0b0e17">
+<link rel="canonical" href="https://sp2502.github.io/Aegis/urge.html">
+<script src="urge.js" defer></script>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top solid">
+  <a class="brand" href="index.html"><img src="assets/logo.png" width="28" height="28" alt="">Aegis</a>
+  <nav aria-label="Site">
+    <a href="index.html#lock">The lock</a>
+    <a href="index.html#urge">Urge help</a>
+    <a href="blog/index.html">Blog</a>
+  </nav>
+  <a class="btn small" href="index.html#download">Download</a>
+</header>
+<main id="main">
+<h1 class="sr">Ten-minute urge timer</h1>
+<section class="urge" id="urge">
+  <div class="sky" aria-hidden="true"><img src="assets/dawn.webp" alt="" width="2080" height="900"><img class="night" id="urge-night" src="assets/night.webp" alt="" width="2080" height="900"></div>
+  <div class="urge-in wrap">
+    <div class="urge-copy">
+      <h2 id="step" aria-live="polite">Is it happening now? Give it ten minutes.</h2>
+      <p id="urge-text">An urge rises, and then it falls, even if you do nothing about it. You don’t have to win forever. Only get through this one.</p>
+      <div id="feel" hidden>
+        <p id="feel-label">What’s behind it?</p>
+        <div class="chips" role="group" aria-labelledby="feel-label">
+          <button aria-pressed="false">Bored</button><button aria-pressed="false">Lonely</button><button aria-pressed="false">Stressed</button><button aria-pressed="false">Tired</button><button aria-pressed="false">Sad</button><button aria-pressed="false">Just curious</button>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="go">Start ten minutes</button>
+        <button class="btn ghost" id="stop" hidden>Stop</button>
+      </div>
+      <p class="fine" id="urge-note">This works right here, without installing anything. Nothing you press is saved or sent.</p>
+    </div>
+    <div class="breath" id="breath"><div class="orb"></div><p><strong id="left">10:00</strong><span id="inout">Breathe in</span></p></div>
+  </div>
+</section>
+<div><article class="read"><p class="note">This is general help, not medical care. If you are in danger or this is hurting your life, contact a doctor or a local helpline.</p></article>
+<footer class="wrap foot"><a href="index.html">Home</a><a href="blog/index.html">All articles</a><a href="https://github.com/SP2502/Aegis">The code</a></footer></div>
+</main>
+</body>
+</html>
