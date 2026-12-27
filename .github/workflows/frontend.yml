@@ -2,8 +2,8 @@ name: Flutter desktop
 on:
   push:
     paths: ['frontend/**', 'internal/api/**', '.github/workflows/frontend.yml']
+  # Always runs for a pull request: merging requires these checks.
   pull_request:
-    paths: ['frontend/**', 'internal/api/**', '.github/workflows/frontend.yml']
   workflow_dispatch:
 permissions:
   contents: read

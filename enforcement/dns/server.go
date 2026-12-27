@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"encoding/binary"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	wire "github.com/miekg/dns"
 	"io"
@@ -70,6 +71,9 @@ func NewWithFallbacks(c config.DNS, p Evaluator, fallbacks []string) (*Server, e
 	for _, upstream := range fallbacks {
 		if err := ValidateUpstream(upstream); err != nil {
 			return nil, err
+		}
+		if loops(c.Listen, upstream) {
+			return nil, fmt.Errorf("resolver forwarding loop")
 		}
 	}
 	var nonce [32]byte
@@ -172,7 +176,8 @@ func (s *Server) start(ctx context.Context, listen string, socket net.ListenConf
 	s.targets.reset()
 	s.safeMu.Unlock()
 	jobs := make(chan job, s.cfg.Queue)
-	slots := make(chan struct{}, s.cfg.Workers)
+	// More TCP slots than UDP workers, so a few idle connections cannot use them all.
+	slots := make(chan struct{}, 4*s.cfg.Workers)
 	var wg sync.WaitGroup
 	// TCP connections are bounded independently from the fixed UDP worker pool.
 	var connsMu sync.Mutex
@@ -182,12 +187,17 @@ func (s *Server) start(ctx context.Context, listen string, socket net.ListenConf
 		defer wg.Done()
 		defer close(jobs)
 		buf := make([]byte, 4097)
+		failed := 0
 		for {
 			n, addr, err := udp.ReadFromUDP(buf)
 			if err != nil {
+				if passing(run, err, &failed) {
+					continue
+				}
 				cancel()
 				return
 			}
+			failed = 0
 			if n > 4096 || !s.admits(addr) {
 				s.dropped.Add(1)
 				continue
@@ -218,6 +228,7 @@ func (s *Server) start(ctx context.Context, listen string, socket net.ListenConf
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
+		failed := 0
 		for {
 			// Bound accepted connections before Accept, applying backpressure
 			// through the OS backlog instead of resetting valid short bursts
@@ -230,9 +241,13 @@ func (s *Server) start(ctx context.Context, listen string, socket net.ListenConf
 			c, err := tcp.Accept()
 			if err != nil {
 				<-slots
+				if passing(run, err, &failed) {
+					continue
+				}
 				cancel()
 				return
 			}
+			failed = 0
 			if !s.admits(c.RemoteAddr()) {
 				c.Close()
 				<-slots
@@ -541,6 +556,24 @@ func (s *Server) process(ctx context.Context, b []byte, tcp bool) []byte {
 		s.recordProbe(q, d, tcp, !r.Truncated, mappedNoAddress, targetObservation{targetAt, fromCache})
 	}
 	return out
+}
+
+// loops reports whether forwarding to upstream would come back to listen.
+func loops(listen, upstream string) bool {
+	l, e1 := netip.ParseAddrPort(listen)
+	u, e2 := netip.ParseAddrPort(upstream)
+	return e1 == nil && e2 == nil && u.Port() == l.Port() && (u.Addr().IsLoopback() || u.Addr().Unmap() == l.Addr().Unmap())
+}
+
+// passing decides whether a listener error is worth another try. A closed
+// socket is final, and so is an error that keeps coming back.
+func passing(ctx context.Context, err error, failed *int) bool {
+	*failed++
+	if ctx.Err() != nil || errors.Is(err, net.ErrClosed) || *failed > 20 {
+		return false
+	}
+	time.Sleep(50 * time.Millisecond)
+	return true
 }
 
 // ValidateUpstream exposes numeric-address validation to platform hosts.

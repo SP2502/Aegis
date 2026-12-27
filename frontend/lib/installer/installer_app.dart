@@ -403,7 +403,7 @@ class _InstallerAppState extends State<InstallerApp> {
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
-                'v1.0.1',
+                'v1.0.2',
                 style: TextStyle(
                   fontFamily: 'Inter',
                   fontSize: 10,

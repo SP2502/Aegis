@@ -6,22 +6,32 @@
   <a href="https://github.com/SP2502/Aegis/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/SP2502/Aegis?label=release&color=ffb482&labelColor=0b0e17"></a>
   <img alt="Windows 11, 64-bit" src="https://img.shields.io/badge/Windows%2011-64--bit-ffb482?labelColor=0b0e17">
   <a href="LICENSE"><img alt="GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-ffb482?labelColor=0b0e17"></a>
+  <a href="https://github.com/SP2502/Aegis/actions/workflows/go.yml"><img alt="Tests" src="https://github.com/SP2502/Aegis/actions/workflows/go.yml/badge.svg?branch=main"></a>
   <img alt="No telemetry" src="https://img.shields.io/badge/telemetry-none-ffb482?labelColor=0b0e17">
 </p>
 
+<h3 align="center">You've decided to stop. This helps it stick.</h3>
+
 <p align="center">
-  <b><a href="https://github.com/SP2502/Aegis/releases/download/v1.0.1/Aegis-1.0.1-Setup.exe">Download for Windows</a></b>
+A free Windows 11 app that keeps porn sites from opening, keeps explicit pictures out of
+search, and locks itself while you're strong, so it holds when you're not.
+</p>
+
+<p align="center">
+  <b><a href="https://github.com/SP2502/Aegis/releases/download/v1.0.2/Aegis-1.0.2-Setup.exe">⬇ Download for Windows</a></b>
   &nbsp;·&nbsp; <a href="https://sp2502.github.io/Aegis/">Website</a>
+  &nbsp;·&nbsp; <a href="https://sp2502.github.io/Aegis/urge.html">Urge timer</a>
   &nbsp;·&nbsp; <a href="https://sp2502.github.io/Aegis/blog/">Blog</a>
-  &nbsp;·&nbsp; <a href="PRIVACY.md">Privacy</a>
-  &nbsp;·&nbsp; <a href=".github/SECURITY.md">Security</a>
+  &nbsp;·&nbsp; <a href="#contributing">Contribute</a>
 </p>
 
 ---
 
-**You've decided to stop. This will help.** Aegis is a free Windows 11 app for people who want
-to quit porn. It keeps porn sites from opening, keeps explicit pictures out of search results,
-and lets you lock it while you're strong, so it holds when you're not.
+## Contents
+
+[What it does](#what-it-does) · [See it](#see-it) · [How the lock works](#how-the-lock-works) ·
+[Install](#install) · [Privacy](#private-by-design) · [Limits](#what-it-cant-do) ·
+[If something breaks](#if-something-breaks) · [Contributing](#contributing)
 
 ## What it does
 
@@ -59,26 +69,28 @@ flowchart LR
 While the lock is on, Aegis can't be switched off, removed or loosened with ordinary Windows
 tools. You can always block more.
 
+| Lock | How it ends |
+|---|---|
+| Self | Ask to turn it off, then wait 2, 12, 24 or 72 hours |
+| Partner | Your partner types their passphrase |
+| Partner unavailable | Start a 7-day wait with administrator approval, then end the lock |
+
 ## Install
 
-1. Download [`Aegis-1.0.1-Setup.exe`](https://github.com/SP2502/Aegis/releases/download/v1.0.1/Aegis-1.0.1-Setup.exe).
+1. Download [`Aegis-1.0.2-Setup.exe`](https://github.com/SP2502/Aegis/releases/download/v1.0.2/Aegis-1.0.2-Setup.exe).
 2. Open it and approve the Windows prompt.
-3. Choose your lock. Start with 2 hours.
-
-> [!IMPORTANT]
-> **While a lock is on, you can't update or uninstall** until your wait has finished or your
-> partner approves. If a partner passphrase is lost, or your partner is gone, you can start a
-> **7-day wait** (it needs administrator approval) and then end the lock without them.
+3. Choose your lock. **Start with 2 hours.** While it's on, you can't update or uninstall.
 
 The app isn't code-signed yet, so Windows may show "Windows protected your PC". Choose **More
-info**, then **Run anyway**, but only for a file from this repository. To check your download:
+info**, then **Run anyway**, but only for a file from this repository. Never turn Windows security
+off for it. To check your download:
 
 ```powershell
-Get-FileHash .\Aegis-1.0.1-Setup.exe
+Get-FileHash .\Aegis-1.0.2-Setup.exe
 ```
 
 ```text
-fdf47c85a8016633d7ebf545dd055179542886a46f7cb49d6eaa4c40ad7e24f9
+d2ae4c51e5e94beafc466d33180de600b4398fe69f8f021aa6fdfddf9c1842d2
 ```
 
 To update, end the lock, close the app, extract the whole zip of the new release and run
@@ -101,13 +113,19 @@ No blocker is perfect. Know the limits before you rely on it.
   through Safe Mode or by reinstalling Windows. The lock is there to outlast an urge.
 - A work VPN's internal names may stop working while a lock is on, and Aegis removes a DNS
   server you saved for one Wi-Fi network in Windows settings.
+- A site blocked by mistake can't be allowed while a lock is on. Check that the sites you need
+  open before you lock.
 
-> [!TIP]
-> Internet broken while locked? Restart the PC. If that doesn't help, run this as
-> administrator. Blocking comes back afterwards.
-> ```powershell
-> & "C:\Program Files\AEGIS\aegisctl.exe" --yes network recover
-> ```
+## If something breaks
+
+**Internet stopped working:** restart the PC. If that doesn't help, run this as administrator.
+Blocking comes back afterwards.
+
+```powershell
+& "C:\Program Files\AEGIS\aegisctl.exe" --yes network recover
+```
+
+The [recovery guide](docs/RECOVERY.md) covers the harder cases.
 
 ## What has been tested
 
@@ -122,6 +140,22 @@ The lock attempts ran on a throwaway Windows Server 2025 machine
 
 Aegis isn't medical care. If this is hurting your life, a doctor or therapist can help.
 
+## Contributing
+
+Ideas, bug reports, test results and code are welcome. Every change goes the same way:
+
+```mermaid
+flowchart LR
+    A[Fork and branch] --> B[Pull request] --> C{All tests pass?}
+    C -->|No| A
+    C -->|Yes| D{Owner approves?}
+    D -->|Changes asked| A
+    D -->|Yes| E([Merged])
+```
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. The most useful help right now is
+[testing on a real Windows 11 PC](docs/TESTING_CHECKLIST.md).
+
 ## Build it
 
 Go 1.26 or later, and Flutter 3.47.7.
@@ -131,9 +165,9 @@ go build ./... && go test ./...
 cd frontend && flutter test && flutter build windows --release
 ```
 
-[Contributing](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md) ·
-[Security design](docs/SECURITY.md) · [Status and evidence](docs/IMPLEMENTATION_STATUS.md) ·
-[Dependencies](docs/DEPENDENCIES.md)
+[Architecture](docs/ARCHITECTURE.md) · [Security design](docs/SECURITY.md) ·
+[Status and evidence](docs/IMPLEMENTATION_STATUS.md) · [Build record](docs/BUILD_RECORD.md) ·
+[Dependencies](docs/DEPENDENCIES.md) · [Report a security problem](.github/SECURITY.md)
 
 ## Licence
 

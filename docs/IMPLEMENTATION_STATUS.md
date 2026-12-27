@@ -908,3 +908,5 @@ The check-results window has a "Copy report" button: Windows version and each ch
 failures show only their error code. Widget tested. Not released.
 
 - 2026-12-26: after an outside review, a locked DNS activation always resumes after a restart; setup runs PowerShell by its full path; only the three expected DLLs are installed.
+
+- 2026-12-26 (unreleased): inherited folder writers refused in the data folder; DNS listener retries passing errors, has more TCP slots and refuses looping fallbacks; extension handles google.com. ; CSV export escapes formulas.

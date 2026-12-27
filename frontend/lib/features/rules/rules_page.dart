@@ -11,6 +11,10 @@ import '../../design/theme.dart';
 import '../overview/site_check.dart' show siteHost;
 import '../../design/icons.dart';
 
+/// A spreadsheet runs a cell that starts like a formula.
+String csvCell(String text) =>
+    RegExp(r'^[=+\-@\t\r]').hasMatch(text) ? "'$text" : text;
+
 class RulesPage extends StatefulWidget {
   const RulesPage({super.key, required this.controller});
 
@@ -231,7 +235,7 @@ class _RulesPageState extends State<RulesPage> {
     );
     for (final r in rules) {
       buffer.writeln(
-        '${r.domain},${r.scope},${r.action},${r.category},"${r.notes.replaceAll('"', '""')}",${r.createdAt},${r.enabled}',
+        '${r.domain},${r.scope},${r.action},${r.category},"${csvCell(r.notes).replaceAll('"', '""')}",${r.createdAt},${r.enabled}',
       );
     }
     Clipboard.setData(ClipboardData(text: buffer.toString()));

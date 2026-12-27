@@ -58,13 +58,19 @@ func ValidateProtected(path string, serviceData bool) error {
 	if e != nil || acl == nil {
 		return fmt.Errorf("protected DACL required")
 	}
+	return checkWriters(acl, serviceData)
+}
+
+// checkWriters refuses untrusted write access. An inherit-only entry does not
+// apply to the object itself, but in the data folder every new file receives it.
+func checkWriters(acl *windows.ACL, serviceData bool) error {
 	const writes = uint32(0x40000000 | 0x10000000 | 0x40000 | 0x80000 | 0x10000 | 2 | 4 | 16 | 64 | 256)
 	for i := uint32(0); i < uint32(acl.AceCount); i++ {
 		var ace *windows.ACCESS_ALLOWED_ACE
-		if e = windows.GetAce(acl, i, &ace); e != nil {
+		if e := windows.GetAce(acl, i, &ace); e != nil {
 			return e
 		}
-		if ace.Header.AceFlags&8 != 0 {
+		if ace.Header.AceFlags&8 != 0 && !serviceData {
 			continue
 		}
 		if ace.Header.AceType == windows.ACCESS_DENIED_ACE_TYPE {
